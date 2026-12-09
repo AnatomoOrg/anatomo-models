@@ -16,11 +16,11 @@ Toute PR ouverte par Claude suit ce cycle, sans attendre de validation manuelle 
 
 ## Connaissances durables
 
-- Ce dépôt fait foi pour le pipeline, le format `anatomo-models/1` (`docs/FORMAT.md`), les noms anatomiques et leurs
+- Ce dépôt fait foi pour le pipeline (`README.md`), le format `anatomo-models/1` (`docs/FORMAT.md`), les noms anatomiques et leurs
   doutes (`docs/NOMS.md`) et les sources et licences (`CREDITS.md`). Toute PR qui change l'un de ces sujets met à jour
   le document correspondant dans la même PR ; la revue indépendante vérifie cette cohérence (une doc fausse ou
   manquante est un point bloquant).
 - Les décisions produit, l'état des releases embarquées dans l'app et le travail ouvert sont tenus dans le dépôt de
-  l'app (`AnatomoOrg/anatomo` : `CLAUDE.md`, `docs/`), selon sa règle « Gestion des connaissances ». Une décision prise
+  l'app (`AnatomoOrg/anatomo`, privé : `CLAUDE.md`, `docs/`), selon sa règle « Gestion des connaissances ». Une décision prise
   ici (nouvelle source, exclusion pour licence, limite du maillage) s'y reporte aussi.
 - En fin de tâche, indiquer : documentation mise à jour (liens), aucun changement requis, ou mise à jour bloquée (raison).
