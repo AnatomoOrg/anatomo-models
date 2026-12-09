@@ -13,3 +13,14 @@ Toute PR ouverte par Claude suit ce cycle, sans attendre de validation manuelle 
    commit + aucun conflit : Claude merge la PR lui-même. Si aucun workflow ne tourne sur
    la PR, la revue passée suffit.
 3. Une CI rouge se corrige dans la PR ; on ne désactive jamais un test pour passer.
+
+## Connaissances durables
+
+- Ce dépôt fait foi pour le pipeline (`README.md`), le format `anatomo-models/1` (`docs/FORMAT.md`), les noms anatomiques et leurs
+  doutes (`docs/NOMS.md`) et les sources et licences (`CREDITS.md`). Toute PR qui change l'un de ces sujets met à jour
+  le document correspondant dans la même PR ; la revue indépendante vérifie cette cohérence (une doc fausse ou
+  manquante est un point bloquant).
+- Les décisions produit, l'état des releases embarquées dans l'app et le travail ouvert sont tenus dans le dépôt de
+  l'app (`AnatomoOrg/anatomo`, privé : `CLAUDE.md`, `docs/`), selon sa règle « Gestion des connaissances ». Une décision prise
+  ici (nouvelle source, exclusion pour licence, limite du maillage) s'y reporte aussi.
+- En fin de tâche, indiquer : documentation mise à jour (liens), aucun changement requis, ou mise à jour bloquée (raison).
