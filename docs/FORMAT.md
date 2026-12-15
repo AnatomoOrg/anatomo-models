@@ -105,13 +105,15 @@ Les maillages `os`, `muscles` et `organes` portent l'occlusion ambiante de chaqu
 pipeline (`pipeline/anatomo_models/occlusion.py`) pour que l'app assombrisse les creux (sillons de l'encéphale,
 base du cœur, gouttières entre les ventres musculaires) sans calcul d'ombre à l'exécution.
 
-- Accessor `SCALAR`, `UNSIGNED_BYTE` normalisé (valeur / 255), bufferView avec `byteStride` 4. 1 = le sommet voit
-  tout le ciel, 0 = enfoui. Coût : 4 octets par sommet de ces trois systèmes.
+- Accessor `SCALAR`, `UNSIGNED_BYTE` normalisé (valeur / 255), bufferView avec `byteStride` 4. 1 = aucun obstacle
+  à moins de la portée, 0 = enfoui. Coût : 4 octets par sommet de ces trois systèmes.
 - Calcul : 32 rayons par sommet sur l'hémisphère de la normale (pondération en cosinus, spirale d'or tournée d'un
   angle aléatoire à graine fixe : le résultat est déterministe). Un rayon qui touche la surface à la distance d
   bloque `1 − d / portée` de sa part (portée : 2,5 cm pour les organes, 2 cm pour les os et les muscles), pour un
   ombrage local.
-- Occultants : tout le système pour `organes` (les organes se montrent ensemble) ; chaque structure seule pour `os`
+- Occultants : tout le système pour `organes` (les organes se montrent surtout ensemble, et leurs maillages
+  grossiers n'ont guère d'autre relief ; limite : un organe isolé garde l'ombre de ses voisins masqués, par
+  exemple le poumon contre le cœur) ; chaque structure seule pour `os`
   et `muscles`, car l'app montre un muscle profond sans ceux qui le couvrent : une ombre portée par un voisin
   masqué ferait une tache.
 - Les vaisseaux, les nerfs et la peau n'en ont pas (tubes fins, enveloppe).
