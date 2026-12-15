@@ -42,6 +42,9 @@ def check(manifest_path):
             assert len(n["_FIBER"]) == len(n["_TENDON"]) == len(sid)
             assert np.allclose(np.linalg.norm(n["_FIBER"], axis=1), 1, atol=0.02)
             assert n["_TENDON"].min() >= 0 and n["_TENDON"].max() <= 1
+        if "_AO" in n:  # optional (1.10.0), bones, muscles and organs
+            assert sys_["key"] in ("os", "muscles", "organes"), sys_["key"]
+            assert len(n["_AO"]) == len(sid) and n["_AO"].min() >= 0 and n["_AO"].max() <= 1
         mine = [s for s in m["structures"] if s["system"] == sys_["key"]]
         assert len(mine) == sys_["structures"]
         v_end = t_end = 0

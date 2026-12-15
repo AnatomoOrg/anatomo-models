@@ -52,6 +52,7 @@ Attributs de sommet :
 | `_FIBER` | `_fiber` | `vec3` byte normalisé | Direction des fibres musculaires (unitaire, tangente à la surface lissée, sans sens) ; `muscles` seulement, optionnel |
 | `_TENDON` | `_tendon` | `float` (ubyte normalisé) | Masque tendon : 0 = charnu, 1 = tendon ; `muscles` seulement, optionnel |
 | `_BULGE` | `_bulge` | `vec3` byte normalisé | Déplacement du sommet à contraction pleine, en unités de `rig.bulge.scale` mètres (1.9.0) ; nul pour les muscles qui ne travaillent dans aucun mouvement ; `muscles` seulement, optionnel |
+| `_AO` | `_ao` | `float` (ubyte normalisé) | Ouverture ambiante (1.10.0) : 1 = dégagé, 0 = enfoui ; `os`, `muscles`, `organes`, optionnel |
 | `JOINTS_0` | `skinIndex` | `vec4` ubyte | `os` : l'articulation qui porte le sommet, puis 0, 0, 0 ; autres systèmes (1.8.0) : jusqu'à 4 articulations ; optionnel |
 | `WEIGHTS_0` | `skinWeight` | `vec4` ubyte normalisé | `os` : toujours 1, 0, 0, 0 (os rigides) ; autres systèmes : poids de somme 1, le plus lourd d'abord ; optionnel |
 
@@ -97,6 +98,25 @@ l'app est censée appliquer ses propres matériaux.
 `asset.copyright` contient l'attribution des sources avec l'URI de leurs licences ; `asset.extras`
 contient `format`, `model`, `version` et `license` (`{id, url}`), la licence du modèle. Le glb ne
 contient ni image, ni texture, ni coordonnées de texture.
+
+### Ombres de contact (`_AO`, optionnel, 1.10.0)
+
+Les maillages `os`, `muscles` et `organes` portent l'occlusion ambiante de chaque sommet, précalculée par le
+pipeline (`pipeline/anatomo_models/occlusion.py`) pour que l'app assombrisse les creux (sillons de l'encéphale,
+base du cœur, gouttières entre les ventres musculaires) sans calcul d'ombre à l'exécution.
+
+- Accessor `SCALAR`, `UNSIGNED_BYTE` normalisé (valeur / 255), bufferView avec `byteStride` 4. 1 = le sommet voit
+  tout le ciel, 0 = enfoui. Coût : 4 octets par sommet de ces trois systèmes.
+- Calcul : 32 rayons par sommet sur l'hémisphère de la normale (pondération en cosinus, spirale d'or tournée d'un
+  angle aléatoire à graine fixe : le résultat est déterministe). Un rayon qui touche la surface à la distance d
+  bloque `1 − d / portée` de sa part (portée : 2,5 cm pour les organes, 2 cm pour les os et les muscles), pour un
+  ombrage local.
+- Occultants : tout le système pour `organes` (les organes se montrent ensemble) ; chaque structure seule pour `os`
+  et `muscles`, car l'app montre un muscle profond sans ceux qui le couvrent : une ombre portée par un voisin
+  masqué ferait une tache.
+- Les vaisseaux, les nerfs et la peau n'en ont pas (tubes fins, enveloppe).
+- Usage conseillé : multiplier la couleur diffuse par `mix(1 − force, 1, _ao)`. L'occlusion ne suit pas les
+  mouvements (calculée au repos) ; un lecteur qui l'ignore rend le modèle comme avant.
 
 ### Squelette articulé et mouvements (`rig`, optionnel)
 
