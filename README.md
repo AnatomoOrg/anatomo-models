@@ -62,8 +62,12 @@ Le DBCLS a republié sur place, sous les mêmes noms, `isa_BP3D_4.0_obj_99.zip` 
 portent désormais un en-tête qui renvoie à la page de licence, et les zips sont refaits. Les sommes de
 `pipeline/bp3d.sha256` ont été mises à jour le 2026-12-15, après vérification : la v1.9.0 reconstruite avec les
 nouvelles archives donne un `upper_limb` (glb, manifeste, repères) identique à l'octet près à celui de la release.
-Le README amont annonce aussi, depuis le 2025-02-25, une licence CC BY 4.0 au lieu de CC BY-SA 2.1 JP ; les modèles
-dérivés restent publiés en CC BY-SA 4.0, ce qui est compatible, et l'attribution n'a pas changé (`CREDITS.md`).
+Le README amont annonce aussi, depuis février 2025 (« Last updated : 2025/02/25 », historique au 2025/02/27), une
+licence CC BY 4.0 au lieu de CC BY-SA 2.1 JP, avec une nouvelle mention demandée : « BodyParts3D, © The Database
+Center for Life Science licensed under CC Attribution 4.0 International ». Les modèles dérivés restent publiés en
+CC BY-SA 4.0, ce qui est compatible. `CREDITS.md` garde pour l'instant l'ancienne mention, celle de la licence sous
+laquelle les sources épinglées jusqu'à la v1.9.0 ont été obtenues ; passer à la nouvelle mention est une question
+ouverte, suivie dans le dépôt de l'app (`docs/open-work.md`).
 Si une release échoue sur `sha256sum` pour une archive BodyParts3D, faire la même vérification avant de changer une
 somme.
 
