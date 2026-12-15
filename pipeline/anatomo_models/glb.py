@@ -12,6 +12,9 @@ mask in [0, 1] (SCALAR, normalized UNSIGNED_BYTE), each in its own bufferView wi
 Optional (muscles, see contraction.py): `_BULGE`, the offset of each vertex at full contraction (VEC3, normalized
 BYTE, in units of the manifest's rig.bulge.scale metres, 4-byte stride), zero for the muscles that never work.
 
+Optional (bones, muscles, organs; see occlusion.py): `_AO`, the ambient openness in [0, 1] (SCALAR, normalized
+UNSIGNED_BYTE, 4-byte stride): 1 open, 0 enclosed.
+
 Optional (bones, see rig.py): a skin. The `os` mesh then has JOINTS_0 (VEC4 UNSIGNED_BYTE, the joint first, then
 zeros) and WEIGHTS_0 (VEC4 normalized UNSIGNED_BYTE, 1 0 0 0: rigid bones), the joints are nodes after the system
 nodes, and the movements are animations of their rotations. The other meshes share the skin, with up to 4 joints
@@ -33,7 +36,7 @@ def _pad(b, fill=b"\0"):
 
 def write_glb(path, primitives, copyright=None, extras=None, rig=None):
     """primitives: list of dicts {name, positions (N,3), normals (N,3), structure (N,), indices (M,3), color (r,g,b)},
-    and optionally fiber (N,3) unit vectors and tendon (N,) in [0, 1].
+    and optionally fiber (N,3) unit vectors and tendon (N,) in [0, 1], and ao (N,) in [0, 1].
     rig: optional skin of the `os` primitive, from rig.build_rig (its vertex_joint matches the os vertices)."""
     gltf = {
         "asset": {"version": "2.0", "generator": "anatomo-models pipeline"},
@@ -90,6 +93,10 @@ def write_glb(path, primitives, copyright=None, extras=None, rig=None):
             bul = np.zeros((len(pos), 4), np.int8)
             bul[:, :3] = np.round(np.clip(np.asarray(p["bulge"], float) / p["bulge_scale"], -1, 1) * 127)
             attrs["_BULGE"] = add(bul, BYTE, "VEC3", ARRAY_BUFFER, stride=4, normalized=True)
+        if p.get("ao") is not None:
+            ao = np.zeros((len(pos), 4), np.uint8)
+            ao[:, 0] = np.round(np.clip(np.asarray(p["ao"], float), 0, 1) * 255)
+            attrs["_AO"] = add(ao, UBYTE, "SCALAR", ARRAY_BUFFER, stride=4, normalized=True)
         if rig is not None and p["name"] == "os":
             vj = np.asarray(rig["vertex_joint"])
             assert len(vj) == len(pos) and vj.max() < len(rig["joints"]) <= 256

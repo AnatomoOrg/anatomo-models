@@ -13,6 +13,7 @@ import trimesh
 
 from .glb import write_glb
 from .contraction import bulge, muscle_curves
+from .occlusion import REACH as OCCLUDED, occlusion
 from .rig import SoftSkin
 
 FORMAT = "anatomo-models/1"
@@ -120,6 +121,10 @@ def build(structures, glb_path, manifest_path, model, version, sources, license=
         primitives.append({"name": system, "positions": np.concatenate(pos), "normals": np.concatenate(nrm),
                            "structure": np.concatenate(sid), "indices": np.concatenate(idx), "color": color,
                            "fiber": np.concatenate(fib) if fib else None, "tendon": np.concatenate(ten) if ten else None})
+        if system in OCCLUDED:
+            ranges = [tuple(e["vertices"]) for e in entries if e["system"] == system]
+            primitives[-1]["ao"] = occlusion(system, primitives[-1]["positions"], primitives[-1]["normals"],
+                                             primitives[-1]["indices"], ranges)
         systems.append({"key": system, "node": system, "vertices": nv, "triangles": nt, "structures": len(items)})
     skin = None
     if rig is not None and "os" in by_system and by_system["os"]:

@@ -34,7 +34,8 @@ Depuis la 1.8.0, les muscles, vaisseaux, nerfs, organes et la peau suivent aussi
 plus proches). Avec three.js, ces maillages sont donc des `SkinnedMesh` : copier la scène avec
 `SkeletonUtils.clone`, pas `Object3D.clone`. Depuis la 1.9.0, les muscles moteurs de chaque mouvement gonflent en se
 contractant et leurs antagonistes s'amincissent (`_BULGE` et courbes `rig.movements[].muscles`,
-`pipeline/anatomo_models/contraction.py`).
+`pipeline/anatomo_models/contraction.py`). Depuis la 1.10.0, les os, les muscles et les organes portent des ombres de
+contact précalculées (`_AO`, `pipeline/anatomo_models/occlusion.py`).
 
 ## Construire
 
