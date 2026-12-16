@@ -92,6 +92,24 @@ def test_attachment_on_touching_bone_and_skip_when_short():
         assert x["position"][1] > 0.09  # at the top of the muscle
 
 
+def test_attachment_through_the_tendon_of_another_head():
+    # A short head (z=40 to 100 mm) stops 50 mm above its bone but touches the long head, whose tendon reaches it.
+    def dense(center, extents):  # vertices every 2 mm, as on a real mesh
+        b = box(center, extents)
+        return trimesh.Trimesh(*trimesh.remesh.subdivide_to_size(b.vertices, b.faces, 2.0))
+
+    items = pair("short", (30, 0, 70), (10, 10, 60), dense) + pair("long", (41, 0, 45), (12, 10, 110), dense) \
+        + pair("bone", (30, 0, -20), (40, 20, 20), dense) + pair("far", (90, 0, 70), (10, 10, 10), dense)
+    cat = [L.M("{side} short", "s", None, ("Tendon commun, vers l'os", "{side} bone", "inf", "{side} long")),
+           L.M("{side} far", "f", None, ("Os", "{side} bone", "inf", "{side} long"))]
+    out, failed = L.place(items, cat)
+    assert not failed
+    # The far muscle touches neither the bone nor the long head: no insertion.
+    assert {x["id"] for x in out} == {"s.insertion"} and len(out) == 2
+    for x in out:
+        assert 0.035 < x["position"][1] < 0.05  # at the lower end of the short head
+
+
 def test_attachment_falls_back_on_muscle_end_without_target():
     items = pair("muscle", (30, 0, 50), (10, 10, 100))
     cat = [L.M("{side} muscle", "m", ("Haut", [], "sup"), None)]

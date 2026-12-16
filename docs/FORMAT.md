@@ -389,8 +389,10 @@ anatomique, fond d'une fosse, centre d'une surface, partie d'un muscle au contac
 plus proche d'un os ou d'un autre repère. Les règles, structure par structure, sont dans
 `pipeline/anatomo_models/landmark_catalog.py` ; elles tournent sur les maillages pleine résolution, puis le point est
 ramené sur la surface publiée. Toutes les positions restent à faire valider. Une attache dont le muscle n'atteint
-pas l'os dans le modèle (chef qui se termine sur un tendon commun) est omise ; si l'os manque au modèle (pas de côtes
-ni de sternum dans `upper_limb`), le repère est placé à l'extrémité correspondante du muscle.
+pas l'os dans le modèle est omise, sauf pour un chef qui rejoint le tendon commun porté par un autre chef (chef court
+du biceps brachial, chef ulnaire du fléchisseur ulnaire du carpe, depuis la 1.10.1) : le repère est alors placé à
+l'extrémité du chef, à quelques centimètres de l'os, et `fr` le dit (« Tendon commun, vers la tubérosité radiale »). Si l'os manque au modèle (pas de
+côtes ni de sternum dans `upper_limb`), le repère est placé à l'extrémité correspondante du muscle.
 
 Les repères liés aux nerfs sont portés par les os (sillon du nerf ulnaire, col de la fibula) : BodyParts3D n'a pas
 les nerfs périphériques, et les nerfs Open3DModel n'ont pas encore de repères.
