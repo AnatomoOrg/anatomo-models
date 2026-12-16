@@ -151,13 +151,25 @@ def E(end, frac=0.08):
     return rule
 
 
-def A(targets, end=None, frac=0.4):
+def A(targets, end=None, frac=0.4, via=None):
     """Attachment of a muscle on its bones (or tendon): centre of the part of the muscle touching them,
     taken in the muscle's end towards `end` when given. Falls back on the muscle's end when no target is
-    in the model (the upper-limb model has no sternum, ribs or vertebrae)."""
+    in the model (the upper-limb model has no sternum, ribs or vertebrae). `via`: the head whose tendon the
+    muscle joins before its bone (the short head of the biceps brachii ends on the long head's tendon): when
+    the muscle stops short of its bones but touches `via`, the attachment is the muscle's end."""
     targets = [targets] if isinstance(targets, str) else targets
 
     def rule(w, p):
+        try:
+            return attach(w, p)
+        except Skip:
+            if not (via and end and (q := w.part(via, required=False)) is not None):
+                raise
+            if q.tree.query(p.V[p.mask({end: (1 - frac, 1)})])[0].min() > 0.003:
+                raise
+            return E(end)(w, p)
+
+    def attach(w, p):
         i = p.mask({end: (1 - frac, 1)}) if end else np.arange(len(p.V))
         parts = [q for t in targets if (q := w.part(t, required=False)) is not None]
         if parts:
@@ -206,12 +218,13 @@ def B(name, prefix, *marks, paired=False):
 
 
 def M(name, prefix, origin, insertion):
-    """Muscle: origin and insertion as (French name of the site, target structures, end of the muscle)."""
+    """Muscle: origin and insertion as (French name of the site, target structures, end of the muscle), and
+    optionally the head whose common tendon it joins before the bone (`A(via=)`)."""
     marks = []
     for slug, kind, spec in (("origine", "origine", origin), ("insertion", "insertion", insertion)):
         if spec:
-            fr, targets, end = spec
-            marks.append((slug, fr, kind, A(targets, end)))
+            fr, targets, end, *via = spec
+            marks.append((slug, fr, kind, A(targets, end, via=via[0] if via else None)))
     return Entry(name, prefix, marks)
 
 
