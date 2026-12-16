@@ -21,7 +21,7 @@ FORMAT = "anatomo-models/1"
 # Display order and viewer colours (the app sets its own materials).
 SYSTEMS = {
     "os": "#e8dcc4", "muscles": "#b5534a", "arteres": "#d6262b", "veines": "#2f5fd0",
-    "nerfs": "#e8c547", "organes": "#c98fa6", "peau": "#e0b49a",
+    "nerfs": "#e8c547", "organes": "#c98fa6", "ligaments": "#c8d6e0", "peau": "#e0b49a",
 }
 
 # BodyParts3D frame (mm): +x = subject's left, -y = anterior, +z = superior.

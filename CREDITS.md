@@ -19,10 +19,11 @@ Les identifiants et les noms anglais des structures (`FMA…`) viennent de la
 **Foundational Model of Anatomy** (Structural Informatics Group, University of Washington,
 licence CC BY 3.0), telle que reprise par BodyParts3D.
 
-## Open3DModel (nerfs des membres)
+## Open3DModel (nerfs et articulations des membres)
 
-Les **nerfs des membres** des modèles `upper_limb` (membre supérieur droit) et `full_body` (membres
-supérieurs et inférieurs, des deux côtés) viennent de l'**Open3DModel**, projet « Open 3D Anatomical
+Les **nerfs des membres** et, depuis la 1.11.0, les **ligaments, ménisques, capsules, labrums et disques
+articulaires** des membres, de leurs ceintures et du bassin, des modèles `upper_limb` (membre supérieur droit) et
+`full_body` (membres supérieurs et inférieurs, des deux côtés) viennent de l'**Open3DModel**, projet « Open 3D Anatomical
 Model for Education » (Leiden University Medical Center, Radboud UMC et autres, publié sur
 AnatomyTOOL), licence [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 Crédit demandé par AnatomyTOOL pour le membre supérieur (<https://anatomytool.org/node/63906>) :
@@ -39,8 +40,8 @@ nerfs du membre supérieur ont été entièrement remodelés par le projet.
 
 | Fichier | Version | Utilisé pour |
 |---|---|---|
-| `upper-limb-obj.zip` (<https://caskanatomy.info/open3dmodelfiles/upper-limb/>), SHA-256 dans `pipeline/open3d.sha256` | juillet 2025 (fichier daté du 14/10/2026) | 50 objets nerveux du membre supérieur droit, et 18 os pour le recalage |
-| `lower-limb-obj.zip` (<https://caskanatomy.info/open3dmodelfiles/lower-limb/>), SHA-256 dans `pipeline/open3d.sha256` | juillet 2025 (fichier daté du 14/10/2026) | 65 objets nerveux du membre inférieur droit (racines L1–S5, plexus lombaire et sacral, nerfs du membre inférieur), et 24 os pour le recalage (`full_body` seulement) |
+| `upper-limb-obj.zip` (<https://caskanatomy.info/open3dmodelfiles/upper-limb/>), SHA-256 dans `pipeline/open3d.sha256` | juillet 2025 (fichier daté du 14/10/2026) | 50 objets nerveux et 76 objets d'arthrologie (ceinture scapulaire, épaule, coude, poignet, main) du membre supérieur droit, et 18 os pour le recalage |
+| `lower-limb-obj.zip` (<https://caskanatomy.info/open3dmodelfiles/lower-limb/>), SHA-256 dans `pipeline/open3d.sha256` | juillet 2025 (fichier daté du 14/10/2026) | 65 objets nerveux du membre inférieur droit (racines L1–S5, plexus lombaire et sacral, nerfs du membre inférieur), 87 objets d'arthrologie (bassin, hanche, genou, cheville, pied) et 24 os pour le recalage (`full_body` seulement) |
 
 Crédit demandé par AnatomyTOOL pour le membre inférieur (<https://anatomytool.org/node/63936>, licence
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)) :
@@ -53,6 +54,16 @@ Prof. dr. Evie (E.) Vereecke, PhD, KU Leuven Campus Kulak (relecture des muscles
 LUMC (nerfs et vaisseaux) ; Prof. em. Koos-Jaap (K.J.) van Zwieten, PhD, Hasselt University (relecture des nerfs
 et vaisseaux) ; Prof. em. George J.R. Maat, MD, PhD, LUMC (os et articulations). Modélisation 3D : Eungyeol Lee.
 Modèle web : Daniël Jansma, MSc, LUMC. Contributions : Emily (E.C.A.) Lowes, MSc.
+
+**Provenance des articulations** (vérifiée le 2026-12-16, liste blanche `pipeline/anatomo_models/open3d_joints.py`) :
+BodyParts3D n'a ni ménisque, ni ligament croisé, ni labrum, ni capsule articulaire (listes `LATEST/*_parts_list_e.txt`).
+Selon ses pages sur AnatomyTOOL, le projet Open3D a remodelé la capsule, les ligaments croisés et la synoviale du
+genou et complété les ligaments de la symphyse pubienne ; les modèles tiers que Z-Anatomy déclare avoir repris
+(encéphale, substance blanche, nerfs crâniens, oreille interne, rein) ne touchent aucune articulation. Un modèle de
+genou de l'université de Dundee (« Knee anatomy: capsula and ligaments », Sketchfab 2019, sans licence affichée,
+étiquette « NoAI », non téléchargeable) existe : rien ne le relie à Z-Anatomy ni à l'Open3DModel, mais cette absence
+de lien ne repose que sur l'absence de mention. Le fichier amont `lower-limb-obj.zip` a été republié le 2026-10-20
+(autre somme SHA-256) : son OBJ est identique à l'octet près à celui épinglé.
 
 Seule la **géométrie** est utilisée : les exports OBJ n'ont ni matériaux ni textures. Les textures des
 exports Blender et glb (dérivées de « Thoracic walls », Claudia Krebs et al., UBC, CC BY-NC-SA 4.0)
@@ -136,6 +147,10 @@ Faites par le projet Anatomo avec le code de `pipeline/` :
   veine jugulaire interne au sinus sigmoïde (7 mm) et du tronc sympathique thoracique au tronc lombaire de
   l'Open3DModel, parties qui doublent une structure BodyParts3D retirées,
   rattachement à un identifiant FMA et à un nom français ;
+- ligaments, ménisques, capsules, labrums et disques articulaires de l'Open3DModel (1.11.0, `upper_limb` et
+  `full_body`) : liste blanche d'objets, recalés comme les nerfs (côté gauche par symétrie dans `full_body`, os longs
+  recalés par segments), ménisques et ligament transverse du genou déplacés et amincis pour reposer entre tibia et
+  fémur, objets d'un même concept fusionnés, rattachement à un identifiant FMA et à un nom français, décimation (50 %) ;
 - attributs de sommet `_FIBER` (direction des fibres) et `_TENDON` (zones tendineuses) ajoutés au
   maillage `muscles`, calculés depuis les repères d'origine et d'insertion ou l'axe du muscle.
 

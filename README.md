@@ -1,13 +1,13 @@
 # anatomo-models
 
 Modèles 3D anatomiques de l'app Anatomo, et le pipeline qui les produit à partir de
-[BodyParts3D](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/) et, pour les nerfs des membres,
-de l'Open3DModel (AnatomyTOOL : [membre supérieur](https://anatomytool.org/node/63906),
+[BodyParts3D](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/) et, pour les nerfs, les ligaments, les ménisques
+et les capsules des membres, de l'Open3DModel (AnatomyTOOL : [membre supérieur](https://anatomytool.org/node/63906),
 [membre inférieur](https://anatomytool.org/node/63936)) et, pour les sinus de la dure-mère et des nerfs du tronc
 du corps entier, de [Z-Anatomy](https://github.com/Z-Anatomy/Models-of-human-anatomy).
 
 Les modèles sont des œuvres dérivées publiées en libre accès sous **CC BY-SA 4.0** : ils combinent
-BodyParts3D (CC BY-SA 2.1 Japon, adaptable sous une version ultérieure), les nerfs de l'Open3DModel
+BodyParts3D (CC BY-SA 2.1 Japon, adaptable sous une version ultérieure), les nerfs et articulations de l'Open3DModel
 (CC BY-SA 4.0) et une liste blanche d'objets de Z-Anatomy (CC BY-SA 4.0). Le code du pipeline est sous licence MIT.
 Voir [`LICENSE`](LICENSE) et [`CREDITS.md`](CREDITS.md).
 
@@ -19,8 +19,8 @@ manifestes, leurs repères anatomiques, une somme SHA-256 et les textes de licen
 
 | Modèle | Contenu | Maillages (draw calls) |
 |---|---|---|
-| `upper_limb` | Membre supérieur droit et ceinture scapulaire (MVP) : os, muscles, artères, veines, nerfs | 5 |
-| `full_body` | Corps entier, tous systèmes (contexte), dont les nerfs des quatre membres, les sinus de la dure-mère et des nerfs du tronc | 7 |
+| `upper_limb` | Membre supérieur droit et ceinture scapulaire (MVP) : os, muscles, artères, veines, nerfs, ligaments | 6 |
+| `full_body` | Corps entier, tous systèmes (contexte), dont les nerfs, ligaments, ménisques et capsules des quatre membres, les sinus de la dure-mère et des nerfs du tronc | 8 |
 
 Chaque modèle a **un maillage par système** au lieu d'un maillage par structure (le prototype
 en avait 2 234 pour le corps entier), et garde la sélection structure par structure grâce à un
@@ -35,7 +35,8 @@ plus proches). Avec three.js, ces maillages sont donc des `SkinnedMesh` : copier
 `SkeletonUtils.clone`, pas `Object3D.clone`. Depuis la 1.9.0, les muscles moteurs de chaque mouvement gonflent en se
 contractant et leurs antagonistes s'amincissent (`_BULGE` et courbes `rig.movements[].muscles`,
 `pipeline/anatomo_models/contraction.py`). Depuis la 1.10.0, les os, les muscles et les organes portent des ombres de
-contact précalculées (`_AO`, `pipeline/anatomo_models/occlusion.py`).
+contact précalculées (`_AO`, `pipeline/anatomo_models/occlusion.py`). Depuis la 1.11.0, un système `ligaments` ajoute les
+ligaments, ménisques et capsules des membres (Open3DModel).
 
 ## Construire
 
@@ -148,6 +149,19 @@ Aucune copie binaire n'est gardée dans git.
   cutané du nerf obturateur…) sont repoussés à 2,5 mm sous sa surface (`pipeline/anatomo_models/skin.py`).
   Le côté gauche prend les concepts FMA gauches ; voir [`docs/FORMAT.md`](docs/FORMAT.md#le-manifeste) pour
   les concepts sans côté.
+- **Ligaments, ménisques et capsules des membres** (1.11.0, système `ligaments`, un maillage de plus) : objets
+  d'arthrologie des mêmes exports OBJ de l'Open3DModel (ligaments, ménisques, capsules, labrums, disques articulaires,
+  membrane obturatrice), sur liste blanche : 76 objets du membre supérieur rattachés à 61 concepts FMA, 87 du membre
+  inférieur à 75 concepts (`pipeline/anatomo_models/open3d_joints.py`, fusions et exclusions dans
+  [`docs/NOMS.md`](docs/NOMS.md#ligaments-ménisques-et-capsules-open3dmodel-1110)). Les membranes interosseuses de
+  l'avant-bras et de la jambe et le ligament plantaire long de BodyParts3D passent dans ce système. `upper_limb` :
+  61 structures (côté droit, même similitude que les nerfs) ; `full_body` : 275 structures (deux côtés, dont trois
+  médianes : ligament interclaviculaire, ligaments de la symphyse pubienne, disque interpubien),
+  environ 280 000 triangles (décimation 50 %, minimum 200), +10 Mo pour le glb. Recalage : comme les nerfs, mais
+  les os longs (et l'os coxal) sont recalés par tiers (moitiés) sur le tiers correspondant de l'os BodyParts3D, pour
+  que chaque articulation suive ses propres extrémités osseuses malgré les différences de longueur. Les ménisques
+  et le ligament transverse du genou, qui s'enfonçaient encore dans le plateau tibial, sont ensuite soulevés le long
+  de l'axe du tibia jusqu'à n'avoir plus que 5 % de leurs sommets dans l'os (journal du build).
 - **Sinus de la dure-mère et nerfs du tronc dans `full_body`** : Z-Anatomy (`Startup.blend` du
   commit `767f14e`, SHA-256 épinglé, lu sans Blender par `pipeline/anatomo_models/blend.py` ; seule une liste blanche
   d'objets est lue, voir [`CREDITS.md`](CREDITS.md#z-anatomy-sinus-de-la-dure-mère-nerfs-du-tronc--full_body)) :
@@ -195,6 +209,17 @@ Aucune copie binaire n'est gardée dans git.
   moelle spinale. Les **nerfs crâniens** restent ceux de BodyParts3D (orbitaires surtout) : ceux de Z-Anatomy ne
   sont pas repris, faute de licence établie (voir ci-dessous). Noms et points incertains du membre inférieur :
   [`docs/NOMS.md`](docs/NOMS.md#nerfs-du-membre-inférieur-open3dmodel-full_body).
+- **Ligaments, ménisques et capsules** : pris sur un autre sujet (l'Open3DModel) et recalés sur nos os, ils ne
+  suivent pas exactement les surfaces osseuses de BodyParts3D : les insertions des ligaments entrent de quelques
+  millimètres dans l'os (ligaments croisés, collatéraux, tibio-fibulaires : 15 à 45 % de leurs sommets dans l'os,
+  là où ils s'insèrent) et les capsules passent par endroits sous la surface osseuse. L'interligne fémoro-tibial
+  médial de BodyParts3D est plus étroit que le ménisque médial de la source : ses sommets qui entraient dans le fémur
+  ou le tibia sont ramenés sur leur surface, ce qui l'amincit. BodyParts3D n'a pas de cartilage articulaire. Absents de
+  la source (donc du modèle) : ligaments du rachis, de la tête et du cou, du thorax (hors articulation sterno-claviculaire), ligaments
+  talo-calcanéens antérieur et postérieur et intersésamoïdiens (sans concept FMA). Bourses, cartilages, gaines et
+  membrane synoviales, rétinaculums et poulies digitales de la source ne sont pas repris
+  ([`docs/NOMS.md`](docs/NOMS.md#ligaments-ménisques-et-capsules-open3dmodel-1110)). Aucun anatomiste n'a relu
+  l'arthrologie.
 - Le grand dorsal et le chef profond du court fléchisseur du pouce (dont le fichier 4.0 est du mauvais
   côté) viennent de la 3.0 seule, recalés par le champ de déplacement, comme les trois parties du
   trapèze (qui atteignent le rachis et l'occiput, où la translation constante du bras est fausse de

@@ -69,7 +69,7 @@ def test_concepts_names_and_sides():
 def test_ids_new_or_merged():
     """New ids clash with nothing already in the model; ids of MERGE are those already there."""
     fr = json.load(open(os.path.join(ROOT, "data", "fr_names.json"), encoding="utf-8"))
-    o3d = {fb.sided(fid, en, side)[0] for _, _, table, _ in fb.LIMBS
+    o3d = {fb.sided(fid, en, side)[0] for _, _, table, _, _ in fb.LIMBS
            for fid, (en, _, _) in fb.concepts(table).items() for side in ("right", "left")}
     existing = set(fr) | o3d
     ids = set(za.concepts())

@@ -157,10 +157,11 @@ NERVES = {
 }
 
 
-def concepts():
-    """{FMA id: (English name, French name, [Open3D objects])}; objects sharing a concept agree on its names."""
+def concepts(table=None):
+    """{FMA id: (English name, French name, [Open3D objects])} of a table of objects (default `NERVES`); objects
+    sharing a concept agree on its names."""
     out = {}
-    for obj, (fid, en, fr) in NERVES.items():
+    for obj, (fid, en, fr) in (NERVES if table is None else table).items():
         c = out.setdefault(fid, (en, fr, []))
         assert c[:2] == (en, fr), fid
         c[2].append(obj)
@@ -288,17 +289,23 @@ def fit(meshes, items, log=print, bones=None, label="open3d", check=True, to_fra
 
 
 def nerves(obj_path, items, log=print):
-    """Nerve structures of the upper_limb model, registered on its bones.
+    """Nerve and joint structures of the upper_limb model, registered on its bones.
 
     items: the upper_limb structures already built (BodyParts3D frame, mm), with the bones of `BONES`
     (their full resolution `src` mesh is used when present). Returns new structure dicts {id, en, fr,
-    system, mesh, src, source}, in the BodyParts3D frame (mm)."""
-    meshes = read_obj(obj_path, list(NERVES) + list(BONES))
+    system, mesh, src, source}, in the BodyParts3D frame (mm): the nerves of `NERVES` and the ligaments,
+    capsules, labra and discs of open3d_joints.UPPER (right side; the right-sided or generic FMA concept)."""
+    from . import open3d_joints
+    meshes = read_obj(obj_path, list(NERVES) + list(open3d_joints.UPPER) + list(BONES))
     m, t, _ = fit(meshes, items, log)
     out = []
-    for fid, (en, fr, objs) in sorted(concepts().items()):
-        parts = [trimesh.Trimesh(to_bp3d(meshes[o].vertices) @ m.T + t, meshes[o].faces, process=False) for o in objs]
-        src = clean(trimesh.util.concatenate(parts))
-        mesh = decimate(src.copy(), max(MIN_TRIS, len(src.faces) * KEEP))
-        out.append(dict(id=fid, en=en, fr=fr, system="nerfs", mesh=mesh, src=src, source=SOURCE_ID))
+    for table, system, keep, min_tris in ((NERVES, "nerfs", KEEP, MIN_TRIS),
+                                          (open3d_joints.UPPER, open3d_joints.SYSTEM, open3d_joints.KEEP,
+                                           open3d_joints.MIN_TRIS)):
+        for fid, (en, fr, objs) in sorted(concepts(table).items()):
+            parts = [trimesh.Trimesh(to_bp3d(meshes[o].vertices) @ m.T + t, meshes[o].faces, process=False)
+                     for o in objs]
+            src = clean(trimesh.util.concatenate(parts))
+            mesh = decimate(src.copy(), max(min_tris, len(src.faces) * keep))
+            out.append(dict(id=fid, en=en, fr=fr, system=system, mesh=mesh, src=src, source=SOURCE_ID))
     return out

@@ -5,8 +5,8 @@ nom et ses repères anatomiques `.landmarks.json`.
 
 | Fichier | Contenu |
 |---|---|
-| `upper_limb.glb` / `.json` | Membre supérieur droit et ceinture scapulaire (MVP) : os, muscles, artères, veines, nerfs |
-| `full_body.glb` / `.json` | Corps entier (contexte), tous systèmes, dont les nerfs des quatre membres, les sinus de la dure-mère et des nerfs du tronc |
+| `upper_limb.glb` / `.json` | Membre supérieur droit et ceinture scapulaire (MVP) : os, muscles, artères, veines, nerfs, ligaments et capsules |
+| `full_body.glb` / `.json` | Corps entier (contexte), tous systèmes, dont les nerfs et les ligaments des quatre membres, les sinus de la dure-mère et des nerfs du tronc |
 | `<modèle>.landmarks.json` | Repères anatomiques : osseux, attaches musculaires, pouls, repères cliniques |
 
 ## Repère
@@ -20,7 +20,7 @@ osseux sont dans ce repère.
 
 Un nœud, un maillage et une seule primitive (triangles indexés, index `uint32`) par système
 anatomique. L'ordre des nœuds suit l'ordre d'affichage : `os`, `muscles`, `arteres`, `veines`,
-`nerfs`, `organes`, `peau` (les systèmes vides sont omis). Le nom du nœud est la clé du système.
+`nerfs`, `organes`, `ligaments` (1.11.0), `peau` (les systèmes vides sont omis). Le nom du nœud est la clé du système.
 Depuis la 1.7.0, les nœuds des articulations du squelette suivent les nœuds des systèmes (sans maillage, voir
 [Squelette articulé et mouvements](#squelette-articulé-et-mouvements-rig-optionnel)) : un lecteur cherche les
 systèmes par leur nom, pas par leur rang.
@@ -34,7 +34,8 @@ systèmes par leur nom, pas par leur rang.
 | `arteres` | Artères |
 | `veines` | Veines, sinus de la dure-mère (Z-Anatomy, `full_body`) |
 | `nerfs` | Nerfs et ganglions (BodyParts3D n'a que des nerfs crâniens et orbitaires ; nerfs des membres : Open3DModel, membre supérieur dans `upper_limb`, membres supérieurs et inférieurs des deux côtés dans `full_body` ; dans `full_body`, nerfs du tronc de Z-Anatomy) |
-| `organes` | Tout le reste : viscères, encéphale, cœur (y compris ses muscles papillaires), cartilages hors côtes (larynx, nez), disques intervertébraux, ligaments et membranes (sauf le ligament inguinal, partie de l'aponévrose de l'oblique externe, rangé en `muscles` comme la ligne blanche) |
+| `organes` | Tout le reste : viscères, encéphale, cœur (y compris ses muscles papillaires), cartilages hors côtes (larynx, nez), disques intervertébraux, ligaments et membranes qui ne sont pas des articulations des membres (larynx, œil) |
+| `ligaments` | (1.11.0) Articulations des membres, de leurs ceintures et du bassin : ligaments, ménisques, capsules articulaires, labrums, disques articulaires, membranes interosseuses et obturatrice, rétinaculums patellaires (Open3DModel, et les membranes interosseuses et le ligament plantaire long de BodyParts3D). Le ligament inguinal, partie de l'aponévrose de l'oblique externe, reste en `muscles` comme la ligne blanche |
 | `peau` | Peau et phanères (cheveux, sourcils, poils pubiens) |
 
 Le système vient du classement BodyParts3D/FMA (arbre is-a, noms anglais en secours). Les structures que ce
@@ -137,7 +138,7 @@ three.js (`GLTFLoader`), `os` devient un `SkinnedMesh` lié aux nœuds d'articul
 - de ne pas supposer que `os` est un `Mesh` simple (le lancer de rayon de three.js sur un `SkinnedMesh` teste la
   pose courante).
 
-Depuis la 1.8.0, les autres maillages (muscles, artères, veines, nerfs, organes, peau) partagent la même peau
+Depuis la 1.8.0, les autres maillages (muscles, artères, veines, nerfs, organes, peau ; ligaments depuis la 1.11.0) partagent la même peau
 (`skin: 0`) : tout le corps suit les mouvements. Les mêmes précautions valent pour chacun d'eux (`rig.skinned`
 les liste).
 
@@ -172,7 +173,7 @@ les liste).
   centre et celui de son parent : les axes locaux sont ceux du repère du modèle en position anatomique. Les
   `inverseBindMatrices` sont des translations de `-centre`. Le nœud `os` porte `skin: 0` (`skeleton` = la racine),
   comme, depuis la 1.8.0, les nœuds des autres systèmes.
-- **Parties molles (1.8.0)** : chaque sommet des muscles, vaisseaux, nerfs et organes suit les articulations des os
+- **Parties molles (1.8.0)** : chaque sommet des muscles, vaisseaux, nerfs, organes et ligaments suit les articulations des os
   les plus proches de lui, avec un poids en (distance à l'os le plus proche / distance aux os de l'articulation)⁴,
   4 articulations au plus : un sommet collé à un os le suit seul, un sommet entre deux os (autour d'une
   articulation) se partage entre eux et s'étire avec le mouvement. Une structure ne suit que les articulations
@@ -260,8 +261,8 @@ Coût : 8 octets par sommet (`JOINTS_0` + `WEIGHTS_0`) de chaque maillage à pea
 
 | Modèle | `license.id` | Sources |
 |---|---|---|
-| `upper_limb` | `CC-BY-SA-4.0` | BodyParts3D (CC BY-SA 2.1 JP, adaptable sous une version ultérieure) et Open3DModel membre supérieur (CC BY-SA 4.0) pour les nerfs |
-| `full_body` | `CC-BY-SA-4.0` | BodyParts3D, Open3DModel membres supérieur et inférieur (CC BY-SA 4.0) pour les nerfs des membres et Z-Anatomy (CC BY-SA 4.0) pour les sinus de la dure-mère et des nerfs du tronc (jusqu'à la 1.4.1 : `CC-BY-SA-2.1-JP`, BodyParts3D seul) |
+| `upper_limb` | `CC-BY-SA-4.0` | BodyParts3D (CC BY-SA 2.1 JP, adaptable sous une version ultérieure) et Open3DModel membre supérieur (CC BY-SA 4.0) pour les nerfs et les ligaments |
+| `full_body` | `CC-BY-SA-4.0` | BodyParts3D, Open3DModel membres supérieur et inférieur (CC BY-SA 4.0) pour les nerfs et les ligaments des membres et Z-Anatomy (CC BY-SA 4.0) pour les sinus de la dure-mère et des nerfs du tronc (jusqu'à la 1.4.1 : `CC-BY-SA-2.1-JP`, BodyParts3D seul) |
 
 L'app lit la licence et l'attribution dans le manifeste du modèle affiché (`license`, `attribution`),
 sans les supposer identiques d'un modèle à l'autre.
@@ -292,12 +293,12 @@ sans les supposer identiques d'un modèle à l'autre.
       "vertices": [0, 4210],      // [premier sommet, nombre] dans le maillage du système
       "triangles": [0, 8400],     // [premier triangle, nombre] dans le maillage du système
       "bbox": [[-0.21, 0.98, -0.05], [-0.15, 1.31, 0.02]],
-      "source": "bodyparts3d-3.0"   // ou "bodyparts3d-4.0", "open3dmodel" (nerfs des membres)
+      "source": "bodyparts3d-3.0"   // ou "bodyparts3d-4.0", "open3dmodel" (nerfs et ligaments des membres)
     }
   ],
   "rig": {                        // optionnel (1.7.0) : squelette articulé, voir plus haut
     "node": "os",
-    "skinned": ["os", "muscles", "arteres", "veines", "nerfs", "organes", "peau"],  // 1.8.0 : nœuds à peau, os d'abord
+    "skinned": ["os", "muscles", "arteres", "veines", "nerfs", "organes", "ligaments", "peau"],  // 1.8.0 : nœuds à peau, os d'abord
     "joints": [                   // dans l'ordre des joints de la peau glTF, parents d'abord ; racine en premier
       {"name": "squelette", "fr": "Squelette", "parent": null, "pivot": [0, 0, 0], "structures": []},
       {"name": "coude-d", "fr": "Coude droit", "parent": "epaule-d", "pivot": [-0.232, 1.046, 0.07],
@@ -320,7 +321,7 @@ Dans `rig.movements`, `side` vaut `right` pour un mouvement d'un seul côté (jo
 `joints` liste les nœuds animés.
 
 `source` vaut `bodyparts3d-4.0` ou `bodyparts3d-3.0` (os et muscles du membre supérieur, muscles absents de la
-4.0 dans `full_body` : face, mastication, paroi abdominale, grand dorsal…), `open3dmodel` (nerfs des membres) ou
+4.0 dans `full_body` : face, mastication, paroi abdominale, grand dorsal…), `open3dmodel` (nerfs et ligaments des membres) ou
 `z-anatomy` (sinus de la dure-mère, veines ophtalmiques et nerfs du tronc de `full_body`). Une
 structure dont la géométrie vient de deux sources joint les deux par `+` : `bodyparts3d-4.0+z-anatomy` (veines
 jugulaires internes : 4 cm de BodyParts3D prolongés jusqu'au foramen jugulaire par Z-Anatomy) et
@@ -344,6 +345,14 @@ ou générique, qui n'a pas de côté dans la FMA :
   suivent la même règle : `FMA75467` / `FMA75467-L` (nerfs intercostaux droits / gauches), `FMA75599` /
   `FMA75599-L` (rameaux communicants des troncs sympathiques). Une structure gauche
   se relie à son homologue droite par le nom anglais (`left` → `right`), comme les autres structures paires.
+
+Les ligaments, ménisques et capsules Open3DModel (1.11.0, système `ligaments`) suivent la même règle, avec une
+différence : leurs concepts génériques (ensembles de ligaments de la main et du pied, capsules des articulations
+des doigts, ligaments du carpe que la FMA ne nomme qu'en générique) ont le côté dans le nom anglais **dans les deux
+modèles** (`set of dorsal carpometacarpal ligaments of right hand`), et `FMA…-L` à gauche dans `full_body`. Quelques
+concepts récents de la FMA ont un identifiant à zéro initial (`FMA0323794`, complexe fibrocartilagineux
+triangulaire ; `FMA0323747`, ligament scapho-lunaire). Les structures médianes (symphyse pubienne, disque
+interpubien, ligament interclaviculaire) n'ont pas de côté.
 
 ## Repères anatomiques
 
