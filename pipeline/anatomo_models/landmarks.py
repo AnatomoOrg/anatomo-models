@@ -156,7 +156,8 @@ def A(targets, end=None, frac=0.4, via=None):
     taken in the muscle's end towards `end` when given. Falls back on the muscle's end when no target is
     in the model (the upper-limb model has no sternum, ribs or vertebrae). `via`: the head whose tendon the
     muscle joins before its bone (the short head of the biceps brachii ends on the long head's tendon): when
-    the muscle stops short of its bones but touches `via`, the attachment is the muscle's end."""
+    the muscle stops short of its bones but touches `via`, the attachment is the muscle's end. The contact test
+    only checks that `via` is in the model next to the muscle: that the head ends on its tendon is declared by hand."""
     targets = [targets] if isinstance(targets, str) else targets
 
     def rule(w, p):

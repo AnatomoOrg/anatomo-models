@@ -391,7 +391,7 @@ plus proche d'un os ou d'un autre repère. Les règles, structure par structure,
 ramené sur la surface publiée. Toutes les positions restent à faire valider. Une attache dont le muscle n'atteint
 pas l'os dans le modèle est omise, sauf pour un chef qui rejoint le tendon commun porté par un autre chef (chef court
 du biceps brachial, chef ulnaire du fléchisseur ulnaire du carpe, depuis la 1.10.1) : le repère est alors placé à
-l'extrémité du chef, et `fr` le dit (« Tubérosité radiale, par le tendon commun »). Si l'os manque au modèle (pas de
+l'extrémité du chef, à quelques centimètres de l'os, et `fr` le dit (« Tendon commun, vers la tubérosité radiale »). Si l'os manque au modèle (pas de
 côtes ni de sternum dans `upper_limb`), le repère est placé à l'extrémité correspondante du muscle.
 
 Les repères liés aux nerfs sont portés par les os (sillon du nerf ulnaire, col de la fibula) : BodyParts3D n'a pas
