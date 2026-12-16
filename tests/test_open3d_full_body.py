@@ -192,7 +192,7 @@ def test_nerves_of_both_sides_in_a_model(tmp_path, monkeypatch):
     out = fb.nerves(str(tmp_path), items, log=logs.append)
     nerves = [x for x in out if x["system"] == "nerfs"]
     joints = [x for x in out if x["system"] == "ligaments"]
-    assert len(nerves) == 220 and len(joints) == 269 and len({x["id"] for x in out}) == len(out) == 489
+    assert len(nerves) == 220 and len(joints) == 265 and len({x["id"] for x in out}) == len(out) == 485
     assert sum("scale 0.9700" in ln for ln in logs) == 4  # upper/lower limb, right/left
     assert {x["source"] for x in out} == {"open3dmodel"}
     by = {x["id"]: x for x in out}

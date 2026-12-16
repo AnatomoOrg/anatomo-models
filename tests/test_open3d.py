@@ -154,7 +154,7 @@ def test_model_with_nerves(tmp_path):
     nerfs = [s for s in m["structures"] if s["system"] == "nerfs"]
     assert len(nerfs) == 48 and all(s["fr"] and s["source"] == "open3dmodel" for s in nerfs)
     joints = [s for s in m["structures"] if s["system"] == "ligaments"]
-    assert len(joints) == 61 and all(s["fr"] and s["source"] == "open3dmodel" for s in joints)
+    assert len(joints) == 60 and all(s["fr"] and s["source"] == "open3dmodel" for s in joints)
     gltf, nodes = read_glb(str(tmp_path / "ul.glb"))
     assert gltf["asset"]["extras"]["license"]["id"] == "CC-BY-SA-4.0"
     assert gltf["asset"]["copyright"] == ul["attribution"]

@@ -66,5 +66,9 @@ def test_whitelist_leaves_out_tendon_apparatus_and_duplicates():
     assert not {o for o in objs if re.search(r"bursa|Art_cart|cartilage_of|Synovial|fat_pad|Annular_ligaments?[_(]|Cruciform", o, re.I)}
     assert not objs & {"Quadriceps_common_tendon_and_patellar_ligament", "Collateral_ligaments_of_metacarpal_joints.r",
                        "Interosseous_membrane_of_forearm.r", "Interosseous_membrane_of_leg.r", "Long_plantar_ligament.r",
-                       "Flexor_retinaculum", "Anterior_ligament_of_fibular_head.r", "Posterior_ligament_of_fibular_head.r"}
+                       "Flexor_retinaculum", "Anterior_ligament_of_fibular_head.r", "Posterior_ligament_of_fibular_head.r",
+                       "Coracoclavicular_ligament.r", "Bifurcatum_ligament"}
+    # A whole is not drawn over its parts: one selectable structure per place.
+    ids = {f for f, _, _ in list(J.UPPER.values()) + list(J.LOWER.values())}
+    assert {"FMA26032", "FMA26034", "FMA44237", "FMA44235"} <= ids and not ids & {"FMA26036", "FMA44223"}
     assert not objs & set(open3d.NERVES) and not objs & set(open3d_lower.NERVES)

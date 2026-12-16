@@ -12,8 +12,11 @@ infrapatellar fat pad, the retinacula of the wrist and ankle and the annular and
 forearm and leg, long plantar ligament, flexor retinaculum of the wrist). Also left out: duplicates in the
 source ("Quadriceps_common_tendon_and_patellar_ligament" without ".r" is a part of the one with ".r";
 "Collateral_ligaments_of_metacarpal_joints.r" doubles the collateral ligaments of the metacarpophalangeal
-joints; "Anterior/Posterior_ligament_of_fibular_head.r" are the two halves of "Ligaments_of_fibular_head.r"),
-and the anterior and posterior talocalcaneal and intersesamoid ligaments, which have no FMA concept.
+joints; "Anterior/Posterior_ligament_of_fibular_head.r" are the two halves of "Ligaments_of_fibular_head.r"), and the
+wholes drawn over their own parts ("Coracoclavicular_ligament.r" over its conoid and trapezoid parts,
+"Bifurcatum_ligament" over its calcaneonavicular and calcaneocuboid parts: the parts are kept, one structure per
+place). The anterior and posterior talocalcaneal ligaments (the FMA has only the generic "ligament of talocalcaneal
+joint") and the intersesamoid ligaments (no FMA concept) are left out too.
 
 FMA ids and English names checked against the FMA (EBI OLS, December 2026). Like the nerve tables:
 Open3D object -> (FMA id, FMA English name, French name); a right-sided concept when the FMA has one. Objects
@@ -48,7 +51,6 @@ UPPER = {
     "Acromioclavicular_disc.r": ("FMA26038", "articular disk of right acromioclavicular joint",
                                  "Disque articulaire de l'articulation acromio-claviculaire"),
     # Coracoclavicular ligament and its two parts
-    "Coracoclavicular_ligament.r": ("FMA26036", "right coracoclavicular ligament", "Ligament coraco-claviculaire"),
     "Conoid_ligament_(part_of_coracoclavicular_ligament).r": ("FMA26032", "conoid part of right coracoclavicular "
                                                               "ligament", "Ligament conoïde"),
     "Trapezoid_ligament_(part_of_coracoclavicular_ligament).r": ("FMA26034", "trapezoid part of right "
@@ -289,9 +291,10 @@ LOWER = {
     "Medial_talocalcaneal_ligament.r": ("FMA44289", "right medial talocalcaneal ligament",
                                         "Ligament talo-calcanéen médial"),
     "Talonavicular_ligament.r": ("FMA44217", "right talonavicular ligament", "Ligament talo-naviculaire"),
-    "Bifurcatum_ligament": ("FMA44223", "right bifurcate dorsal tarsal ligament", "Ligament bifurqué"),
-    "Calcaneonavicular_ligament.r": ("FMA44237", "right calcaneonavicular ligament", "Ligament calcanéo-naviculaire"),
-    "Calcaneocuboid_ligament.r": ("FMA44235", "right calcaneocuboid ligament", "Ligament calcanéo-cuboïdien"),
+    "Calcaneonavicular_ligament.r": ("FMA44237", "right calcaneonavicular ligament",
+                                     "Ligament bifurqué, partie calcanéo-naviculaire"),
+    "Calcaneocuboid_ligament.r": ("FMA44235", "right calcaneocuboid ligament",
+                                  "Ligament bifurqué, partie calcanéo-cuboïdienne"),
     "Plantar_calcaneonavicular_ligament.r": ("FMA44255", "right plantar calcaneonavicular ligament",
                                              "Ligament calcanéo-naviculaire plantaire"),
     "Plantar_calcaneocuboid_ligament.r": ("FMA44252", "right plantar calcaneocuboid ligament",
@@ -377,7 +380,7 @@ SIDED = {"FMA322812", "FMA0323794", "FMA0323754", "FMA0323747", "FMA0323748", "F
 # Right-sided FMA concept -> its left counterpart (FMA label with "left" for "right", EBI OLS, December 2026).
 LEFT = {
     "FMA26015": "FMA26016", "FMA26019": "FMA26020", "FMA26021": "FMA26022", "FMA26017": "FMA26018",
-    "FMA26023": "FMA26024", "FMA26042": "FMA26043", "FMA26038": "FMA26039", "FMA26036": "FMA26037",
+    "FMA26023": "FMA26024", "FMA26042": "FMA26043", "FMA26038": "FMA26039",
     "FMA26032": "FMA26033", "FMA26034": "FMA26035", "FMA26002": "FMA26003", "FMA26004": "FMA26005",
     "FMA26006": "FMA26007", "FMA34945": "FMA34946", "FMA23291": "FMA23292", "FMA35439": "FMA35440",
     "FMA35441": "FMA35442", "FMA35443": "FMA35444", "FMA34952": "FMA34953", "FMA38407": "FMA38408",
@@ -398,7 +401,7 @@ LEFT = {
     "FMA312031": "FMA312033", "FMA312027": "FMA312029", "FMA44047": "FMA44048", "FMA44085": "FMA44086",
     "FMA44087": "FMA44088", "FMA44090": "FMA44091", "FMA44068": "FMA44069", "FMA44070": "FMA44071",
     "FMA44072": "FMA44073", "FMA44074": "FMA44075", "FMA44295": "FMA44296", "FMA44374": "FMA44375",
-    "FMA44289": "FMA44290", "FMA44217": "FMA44218", "FMA44223": "FMA44224", "FMA44237": "FMA44238",
+    "FMA44289": "FMA44290", "FMA44217": "FMA44218", "FMA44237": "FMA44238",
     "FMA44235": "FMA44236", "FMA44255": "FMA44256", "FMA44252": "FMA44253", "FMA44243": "FMA44244",
     "FMA44221": "FMA44222", "FMA44261": "FMA44262", "FMA44229": "FMA44230", "FMA44267": "FMA44268",
     "FMA44240": "FMA44241", "FMA44258": "FMA44259", "FMA44219": "FMA44220", "FMA44264": "FMA44265",

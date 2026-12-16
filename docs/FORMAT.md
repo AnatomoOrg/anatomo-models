@@ -35,7 +35,7 @@ systèmes par leur nom, pas par leur rang.
 | `veines` | Veines, sinus de la dure-mère (Z-Anatomy, `full_body`) |
 | `nerfs` | Nerfs et ganglions (BodyParts3D n'a que des nerfs crâniens et orbitaires ; nerfs des membres : Open3DModel, membre supérieur dans `upper_limb`, membres supérieurs et inférieurs des deux côtés dans `full_body` ; dans `full_body`, nerfs du tronc de Z-Anatomy) |
 | `organes` | Tout le reste : viscères, encéphale, cœur (y compris ses muscles papillaires), cartilages hors côtes (larynx, nez), disques intervertébraux, ligaments et membranes qui ne sont pas des articulations des membres (larynx, œil) |
-| `ligaments` | (1.11.0) Articulations des membres, de leurs ceintures et du bassin : ligaments, ménisques, capsules articulaires, labrums, disques articulaires, membranes interosseuses et obturatrice, rétinaculums patellaires (Open3DModel, et les membranes interosseuses et le ligament plantaire long de BodyParts3D). Le ligament inguinal, partie de l'aponévrose de l'oblique externe, reste en `muscles` comme la ligne blanche |
+| `ligaments` | (1.11.0) Articulations des membres, de leurs ceintures et du bassin : ligaments, ménisques, capsules articulaires, labrums, disques articulaires, membrane obturatrice, rétinaculums patellaires (Open3DModel), membranes interosseuses de l'avant-bras et de la jambe et ligament plantaire long (BodyParts3D). Le ligament inguinal, partie de l'aponévrose de l'oblique externe, reste en `muscles` comme la ligne blanche |
 | `peau` | Peau et phanères (cheveux, sourcils, poils pubiens) |
 
 Le système vient du classement BodyParts3D/FMA (arbre is-a, noms anglais en secours). Les structures que ce
@@ -277,7 +277,7 @@ sans les supposer identiques d'un modèle à l'autre.
   "glb": "upper_limb.glb",
   "frame": {"units": "m", "up": "+Y", "anterior": "+Z", "subject_left": "+X"},
   "license": {"id": "CC-BY-SA-4.0", "url": "https://creativecommons.org/licenses/by-sa/4.0/"},
-  "attribution": "BodyParts3D, © The Database Center for Life Science, … Nerves: \"Open3DModel - Upper limb …",
+  "attribution": "BodyParts3D, © The Database Center for Life Science, … Nerves and joints: \"Open3DModel - Upper limb …",
   "sources": [{"name": "BodyParts3D 4.0", "url": "…", "license": "CC-BY-SA-2.1-JP"}, …,
               {"name": "Open3DModel, upper limb (AnatomyTOOL), geometry only", "url": "…", "license": "CC-BY-SA-4.0"}],
   "systems": [

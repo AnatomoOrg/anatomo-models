@@ -40,8 +40,8 @@ nerfs du membre supérieur ont été entièrement remodelés par le projet.
 
 | Fichier | Version | Utilisé pour |
 |---|---|---|
-| `upper-limb-obj.zip` (<https://caskanatomy.info/open3dmodelfiles/upper-limb/>), SHA-256 dans `pipeline/open3d.sha256` | juillet 2025 (fichier daté du 14/10/2026) | 50 objets nerveux et 76 objets d'arthrologie (ceinture scapulaire, épaule, coude, poignet, main) du membre supérieur droit, et 18 os pour le recalage |
-| `lower-limb-obj.zip` (<https://caskanatomy.info/open3dmodelfiles/lower-limb/>), SHA-256 dans `pipeline/open3d.sha256` | juillet 2025 (fichier daté du 14/10/2026) | 65 objets nerveux du membre inférieur droit (racines L1–S5, plexus lombaire et sacral, nerfs du membre inférieur), 87 objets d'arthrologie (bassin, hanche, genou, cheville, pied) et 24 os pour le recalage (`full_body` seulement) |
+| `upper-limb-obj.zip` (<https://caskanatomy.info/open3dmodelfiles/upper-limb/>), SHA-256 dans `pipeline/open3d.sha256` | juillet 2025 (fichier daté du 14/10/2026) | 50 objets nerveux et 75 objets d'arthrologie (ceinture scapulaire, épaule, coude, poignet, main) du membre supérieur droit, et 18 os pour le recalage |
+| `lower-limb-obj.zip` (<https://caskanatomy.info/open3dmodelfiles/lower-limb/>), SHA-256 dans `pipeline/open3d.sha256` | juillet 2025 (fichier daté du 14/10/2026) | 65 objets nerveux du membre inférieur droit (racines L1–S5, plexus lombaire et sacral, nerfs du membre inférieur), 86 objets d'arthrologie (bassin, hanche, genou, cheville, pied) et 24 os pour le recalage (`full_body` seulement) |
 
 Crédit demandé par AnatomyTOOL pour le membre inférieur (<https://anatomytool.org/node/63936>, licence
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)) :
@@ -154,7 +154,7 @@ Faites par le projet Anatomo avec le code de `pipeline/` :
 - attributs de sommet `_FIBER` (direction des fibres) et `_TENDON` (zones tendineuses) ajoutés au
   maillage `muscles`, calculés depuis les repères d'origine et d'insertion ou l'axe du muscle.
 
-`upper_limb` et `full_body`, qui contiennent aussi des nerfs de l'Open3DModel (et, pour `full_body`, des
+`upper_limb` et `full_body`, qui contiennent aussi des nerfs et des articulations de l'Open3DModel (et, pour `full_body`, des
 structures de Z-Anatomy, CC BY-SA 4.0), sont distribués sous CC BY-SA 4.0, ce que permet l'article 5(2) de la CC BY-SA 2.1 JP (version ultérieure de la même licence).
 Jusqu'à la version 1.4.1, `full_body` (BodyParts3D seul) était distribué sous CC BY-SA 2.1 JP. Voir `LICENSE`.
 Les fichiers glb portent l'attribution et l'URI de la licence dans `asset.copyright`, et les

@@ -75,7 +75,8 @@ somme.
 ### Source Open3DModel : miroir et changement en amont
 
 Les URL d'AnatomyTOOL ne sont pas versionnées : les fichiers `upper-limb-obj.zip` et `lower-limb-obj.zip`
-y sont remplacés sur place (dernières versions datées du 14/10/2026). Ils sont épinglés par leur somme
+y sont remplacés sur place (versions datées du 14/10/2026 ; `lower-limb-obj.zip` republié le 2026-10-20 avec
+une autre somme, mais un OBJ identique octet pour octet : la somme épinglée et le miroir restent valables). Ils sont épinglés par leur somme
 SHA-256 (`pipeline/open3d.sha256`), et chaque release publie, tels quels, les zips qui ont servi au build
 (assets `upper-limb-obj.zip` et `lower-limb-obj.zip`, avec leur somme dans `SHA256SUMS`).
 `pipeline/fetch_open3d.sh` essaie dans l'ordre, pour chacun, sans jeton :
@@ -102,8 +103,9 @@ relu. Pour adopter la nouvelle version :
    (`sha256sum`) et la mettre dans `pipeline/open3d.sha256`. Le miroir de la dernière release, qui a
    l'ancienne somme, sera alors écarté et l'URL amont utilisée.
 3. `pipeline/fetch_open3d.sh bp3d/open3d && python pipeline/build.py bp3d build` : le build échoue si un
-   objet de `NERVES` ou un os de `BONES` a disparu ou a été renommé (adapter la table), ou si le recalage
-   dépasse 4 mm RMS (5,5 mm pour un os seul dans `full_body`). Contrôler le journal du recalage, le nombre
+   objet des tables de nerfs (`NERVES` d'`open3d.py`, `open3d_lower.py`), d'articulations (`UPPER`, `LOWER`
+   d'`open3d_joints.py`) ou un os de `BONES` a disparu ou a été renommé (adapter la table), ou si le recalage
+   dépasse 4 mm RMS (5,5 mm pour un os seul dans `full_body`, 7 mm pour un segment d'os long). Contrôler le journal du recalage, le nombre
    de nerfs et ceux repoussés sous la peau.
 4. `python pipeline/check.py …`, `python -m pytest -q tests`, puis mettre à jour la date du fichier
    dans `CREDITS.md`. La release suivante publiera le nouveau zip comme miroir.
@@ -151,17 +153,20 @@ Aucune copie binaire n'est gardée dans git.
   les concepts sans côté.
 - **Ligaments, ménisques et capsules des membres** (1.11.0, système `ligaments`, un maillage de plus) : objets
   d'arthrologie des mêmes exports OBJ de l'Open3DModel (ligaments, ménisques, capsules, labrums, disques articulaires,
-  membrane obturatrice), sur liste blanche : 76 objets du membre supérieur rattachés à 61 concepts FMA, 87 du membre
-  inférieur à 75 concepts (`pipeline/anatomo_models/open3d_joints.py`, fusions et exclusions dans
+  membrane obturatrice), sur liste blanche : 75 objets du membre supérieur rattachés à 60 concepts FMA, 86 du membre
+  inférieur à 74 concepts (`pipeline/anatomo_models/open3d_joints.py`, fusions et exclusions dans
   [`docs/NOMS.md`](docs/NOMS.md#ligaments-ménisques-et-capsules-open3dmodel-1110)). Les membranes interosseuses de
   l'avant-bras et de la jambe et le ligament plantaire long de BodyParts3D passent dans ce système. `upper_limb` :
-  61 structures (côté droit, même similitude que les nerfs) ; `full_body` : 275 structures (deux côtés, dont trois
+  60 structures (côté droit, même similitude que les nerfs) ; `full_body` : 271 structures (deux côtés, dont trois
   médianes : ligament interclaviculaire, ligaments de la symphyse pubienne, disque interpubien),
-  environ 280 000 triangles (décimation 50 %, minimum 200), +10 Mo pour le glb. Recalage : comme les nerfs, mais
+  environ 275 000 triangles (décimation 50 %, minimum 200), +8 Mo pour le glb. Recalage : comme les nerfs, mais
   les os longs (et l'os coxal) sont recalés par tiers (moitiés) sur le tiers correspondant de l'os BodyParts3D, pour
   que chaque articulation suive ses propres extrémités osseuses malgré les différences de longueur. Les ménisques
   et le ligament transverse du genou, qui s'enfonçaient encore dans le plateau tibial, sont ensuite soulevés le long
-  de l'axe du tibia jusqu'à n'avoir plus que 5 % de leurs sommets dans l'os (journal du build).
+  de l'axe du tibia, de la hauteur (0 à 8 mm) qui laisse le moins de sommets dans le tibia ou le fémur, puis les
+  sommets encore dans un os sont ramenés à sa surface (`seat` ; journal du build : soulevés de 3 à 6 mm ; il reste
+  alors 2 % des sommets du ligament transverse dans un os, 8 à 9 % du ménisque latéral, 42 à 44 % du ménisque
+  médial, que cette dernière étape amincit).
 - **Sinus de la dure-mère et nerfs du tronc dans `full_body`** : Z-Anatomy (`Startup.blend` du
   commit `767f14e`, SHA-256 épinglé, lu sans Blender par `pipeline/anatomo_models/blend.py` ; seule une liste blanche
   d'objets est lue, voir [`CREDITS.md`](CREDITS.md#z-anatomy-sinus-de-la-dure-mère-nerfs-du-tronc--full_body)) :
