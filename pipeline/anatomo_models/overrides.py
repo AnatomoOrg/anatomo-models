@@ -10,7 +10,9 @@ Conventions for the cases the format has no system for (see docs/FORMAT.md, "Sys
 - os: bones, plus costal cartilages (part of the ribs in the TA) and teeth (hard tissue, shown with the
   skull in atlases);
 - organes: everything that is not otherwise classified, including cartilages outside the ribs (larynx,
-  nose), intervertebral discs, ligaments and membranes;
+  nose), intervertebral discs, and the ligaments and membranes that are not joints of the limbs (larynx, eye);
+- ligaments (1.11.0): ligaments, menisci, capsules, labra and discs of the joints of the limbs, of their girdles
+  and of the pelvis (open3d_joints.py), and the BodyParts3D ligaments and membranes of the same joints;
 - muscles: muscles and their tendinous parts (tendons, aponeuroses, raphes, retinacula, tendinous rings), including
   the linea alba and the inguinal ligament (external oblique aponeurosis; set in full_body.V3_ADDITIONS);
 - peau: skin and its appendages (hair).
@@ -23,6 +25,7 @@ R_NOSE = "cartilage of the external nose: respiratory organ, not bone"
 R_HAIR = "hair: appendage of the skin"
 R_TENDON = "tendinous part of muscles"
 R_LIGAMENT = "ligament or membrane, not muscle (matched 'interosse'/'rectus' in the name fallback)"
+R_JOINT = "ligament or membrane of a joint of the limbs: with the Open3DModel joints (open3d_joints.py)"
 R_HEART = "part of the heart, not a skeletal muscle"
 R_LIVER = "liver segment (organ region), matched 'venous' in the name fallback"
 
@@ -59,9 +62,11 @@ SYSTEM_OVERRIDES = {
     "FMA49072": ("muscles", R_TENDON + ": common tendinous ring, origin of the recti of the eye"),
     "FMA49073": ("muscles", R_TENDON + ": common tendinous ring, origin of the recti of the eye"),
     "FMA58406": ("muscles", "the mesh is the flexor retinaculum of the left wrist (the right one is in muscles)"),
+    # --- muscles, organes -> ligaments: joints of the limbs --------------------------------------------------
+    "FMA23707": ("ligaments", R_JOINT), "FMA23708": ("ligaments", R_JOINT),  # interosseous membrane of forearm
+    "FMA35192": ("ligaments", R_JOINT), "FMA35193": ("ligaments", R_JOINT),  # interosseous membrane of leg
+    "FMA44249": ("ligaments", R_JOINT), "FMA44250": ("ligaments", R_JOINT),  # long plantar ligament
     # --- muscles -> organes: ligaments and membranes, heart -----------------------------------------------------
-    "FMA23707": ("organes", R_LIGAMENT), "FMA23708": ("organes", R_LIGAMENT),  # interosseous membrane of forearm
-    "FMA35192": ("organes", R_LIGAMENT), "FMA35193": ("organes", R_LIGAMENT),  # interosseous membrane of leg
     "FMA49144": ("organes", R_LIGAMENT), "FMA49145": ("organes", R_LIGAMENT),  # check ligaments of lateral rectus
     "FMA49147": ("organes", R_LIGAMENT), "FMA49148": ("organes", R_LIGAMENT),  # check ligaments of medial rectus
     "FMA7260": ("organes", R_HEART), "FMA7261": ("organes", R_HEART), "FMA7262": ("organes", R_HEART),  # papillary muscles

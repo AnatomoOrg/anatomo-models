@@ -189,6 +189,49 @@ ci-dessus. Aucun anatomiste ne les a relus.
 
 Non repris : le fragment de moelle spinale (`Spinal_cord_curve`, cône médullaire seul) et l'arachnoïde.
 
+## Ligaments, ménisques et capsules (Open3DModel, 1.11.0)
+
+Les objets d'arthrologie des exports « upper limb » et « lower limb » de l'Open3DModel (ligaments, ménisques,
+capsules, labrums, disques articulaires, membrane obturatrice, rétinaculums patellaires) sont rattachés à des
+concepts FMA par les tables `UPPER` et `LOWER` de `pipeline/anatomo_models/open3d_joints.py` (liste blanche) :
+même méthode que pour les nerfs, FMA ID et noms anglais vérifiés un à un dans la FMA de l'EBI (OLS, décembre 2026 ;
+236 identifiants : 102 concepts droits et leurs 102 gauches, 29 concepts génériques et 3 médians ; libellés
+identiques à ceux de la FMA, sauf le côté que le pipeline ajoute au nom anglais des 29 concepts génériques), noms français dans la terminologie anatomique
+internationale en français, sans côté, et absents de `data/fr_names.json`. Aucun anatomiste ne les a relus.
+`upper_limb` a le côté droit du membre supérieur ; `full_body`, les quatre membres des deux côtés.
+
+Quand la FMA n'a pas de concept pour un objet, il est fusionné dans le concept FMA qui le contient ; quelques
+fusions sont des choix (dernières lignes) :
+
+| Objet Open3DModel | FMA | Nom français | Doute |
+| --- | --- | --- | --- |
+| `Triangular_fibro_cartilage_disc`, `Dorsal_radio-ulnar_ligament`, `Palmar_radio-ulnar_ligament` | FMA0323794 triangular fibrocartilage complex of wrist | Complexe fibrocartilagineux triangulaire | La FMA n'a pas de ligament radio-ulnaire dorsal ou palmaire : avec le disque, ils forment le complexe |
+| `Ulnotriquetral_ligament`, `Ulnopisiform_ligament` | FMA40013 right palmar ulnocarpal ligament | Ligament ulno-carpien palmaire | Parties du ligament ulno-carpien palmaire, sans concept FMA |
+| `Dorsal_scaphotriquetral_ligament` | FMA42308 right dorsal intercarpal ligament | Ligament intercarpien dorsal | Le ligament scapho-triquétral dorsal est le ligament intercarpien dorsal |
+| `Palmar_scaphotriquetral`, `Scaphocapitate`, `Triquetrocapitate`, `Triquetrohamate`, `Palmar_capitohamate`, `Palmar_trapezoideocapitate` | FMA42310 right palmar intercarpal ligament | Ligaments intercarpiens palmaires | La FMA ne nomme pas ces petits ligaments du carpe |
+| `Capitohamate_interosseus`, `Trapeziotrapezoidal_interosseous`, `Trapezoideocapitate_interosseous` | FMA42316 right interosseous intercarpal ligament | Ligaments intercarpiens interosseux | Idem ; les ligaments scapho-lunaire et luno-triquétral gardent leur concept |
+| `Pisotriquetral_ligament` | FMA42336 articular capsule of right pisotriquetral joint | Capsule de l'articulation piso-triquétrale | Nommé ligament dans la source ; la FMA n'a que la capsule |
+| `Acromioclavicular_ligament` | FMA322812 ligament of acromioclavicular joint (générique) | Ligament acromio-claviculaire | La FMA n'a pas de ligament acromio-claviculaire supérieur ou inférieur |
+| `Interossea_/_Posterior_sacro-iliac_ligament` | FMA21473 right dorsal sacroiliac ligament | Ligaments sacro-iliaques postérieur et interosseux | Un seul objet pour les deux ; la partie visible est le ligament postérieur |
+| `Anterior_pubic_ligament`, `Posterior_pubic_ligament`, `Sup,_Inf,_Ant,_Post,_Pubic_ligaments` | FMA21488 ligament of pubic symphysis | Ligaments de la symphyse pubienne | La FMA a les ligaments pubiens supérieur et arqué, pas les antérieur et postérieur ; l'objet source mêle supérieur et inférieur |
+| `Ligaments_of_fibular_head` | FMA322819 ligament of proximal tibiofibular joint (générique) | Ligaments de la tête fibulaire | La FMA n'a pas de ligament antérieur ou postérieur de la tête fibulaire ; l'objet réunit les deux (ceux de la source qui les séparent ne sont pas repris, ils le doublent) |
+| `Transverse_tibiofibular_ligament` | FMA312027 right posterior tibiofibular ligament | Ligament tibio-fibulaire postérieur | Le ligament transverse inférieur est la partie profonde du ligament postérieur |
+| `Quadriceps_common_tendon_and_patellar_ligament` | FMA44585 right patellar ligament | Ligament patellaire et tendon quadricipital | Un seul objet pour les deux ; BodyParts3D n'a ni l'un ni l'autre |
+| Cornes antérieure et postérieure de chaque ménisque | FMA44622, FMA44632 (ménisques médial et latéral droits) | Ménisque médial / latéral | Choix : la FMA a des concepts pour les cornes (FMA44626…), mais une corne seule n'est pas une structure enseignée ; trois objets par ménisque dans la source, une structure |
+| Capsules, ligaments collatéraux et palmaires (plantaires) des doigts et des orteils | Concepts génériques ou ensembles FMA (`FMA40202`, `FMA71407`…), sans côté dans la FMA | « Capsules des articulations métacarpo-phalangiennes »… | Un objet par type pour tous les doigts ; la FMA n'a pas de concept par doigt et par côté. Les ligaments collatéraux et palmaires des articulations interphalangiennes proximales et distales sont fusionnés (un seul ensemble FMA) |
+| Objets nommés « Palmar_ligament(s)… » des articulations du pied | Ligaments plantaires (`FMA71407`…) | Ligaments plantaires… | Nommés « palmar » par erreur dans la source : ce sont les ligaments plantaires |
+| `Palmar_lunotriquetral_ligament` et le ligament luno-triquétral interosseux | FMA0323748 lunotriquetral ligament of wrist (générique) | Ligament luno-triquétral | La FMA n'a pas ses parties palmaire et interosseuse |
+| `Anterior_tibiotalar_ligament_(Tibiospring_lig.)` | FMA44068 anterior tibiotalar part of medial ligament of ankle joint | Ligament collatéral médial de la cheville, partie tibio-talienne antérieure | **Doute** : la source assimile le ligament tibio-spring (du tibia au ligament calcanéo-naviculaire plantaire) au faisceau tibio-talien antérieur ; la FMA n'a pas de concept pour le premier |
+
+Non repris : bourses séreuses, cartilages articulaires, gaines synoviales et membrane synoviale du genou, corps
+adipeux infrapatellaire, rétinaculums du poignet et de la cheville, poulies annulaires et cruciformes des doigts et
+des orteils (appareil tendineux), objets déjà dessinés par BodyParts3D (membranes interosseuses, ligament plantaire
+long, rétinaculum des fléchisseurs du poignet), doublons de la source, structures entières dessinées par-dessus leurs parties (ligament coraco-claviculaire, au-dessus de ses
+parties conoïde et trapézoïde ; ligament bifurqué, au-dessus de ses parties calcanéo-naviculaire et calcanéo-cuboïdienne :
+on garde les parties, une seule structure à chaque endroit), disques intervertébraux (déjà dans BodyParts3D),
+ligaments talo-calcanéens antérieur et postérieur (la FMA n'a que le générique « ligament of talocalcaneal joint »)
+et ligaments intersésamoïdiens (sans concept FMA).
+
 ## Sinus et nerfs de Z-Anatomy (`full_body`)
 
 Les 31 objets de Z-Anatomy en liste blanche sont rattachés à 29 identifiants par la table `OBJECTS` de

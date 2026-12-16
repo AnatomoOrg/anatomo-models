@@ -12,7 +12,7 @@ ROOT = os.path.join(os.path.dirname(__file__), "..")
 sys.path.insert(0, os.path.join(ROOT, "pipeline"))
 import build as build_script  # noqa: E402
 import check  # noqa: E402
-from anatomo_models import open3d  # noqa: E402
+from anatomo_models import open3d, open3d_joints  # noqa: E402
 from anatomo_models.glb import read_glb  # noqa: E402
 from anatomo_models.model import build, to_gltf  # noqa: E402
 
@@ -107,7 +107,7 @@ def synthetic(tmp_path):
         add(name, b)
         target = trimesh.Trimesh(open3d.to_bp3d(b.vertices) @ m_true.T + t_true, b.faces)
         items.append(dict(id=fid, en=f"bone {name}", fr=None, system="os", mesh=target, src=target, source="t"))
-    for k, name in enumerate(open3d.NERVES):
+    for k, name in enumerate([*open3d.NERVES, *open3d_joints.UPPER]):
         n = trimesh.creation.cylinder(radius=0.002, height=0.05, sections=8)
         n.apply_translation([-0.2 + 0.003 * k, 1.0 + 0.008 * k, 0.01])
         add(name, n)
@@ -118,10 +118,16 @@ def synthetic(tmp_path):
 def test_nerves_registered_on_model_bones(tmp_path):
     path, items, (m_true, t_true) = synthetic(tmp_path)
     logs = []
-    nerves = open3d.nerves(path, items, log=logs.append)
+    out = open3d.nerves(path, items, log=logs.append)
     assert "scale 0.9700" in logs[0]
+    nerves = [x for x in out if x["system"] == "nerfs"]
+    joints = [x for x in out if x["system"] == "ligaments"]
+    assert len(nerves) + len(joints) == len(out)
     assert sorted(x["id"] for x in nerves) == sorted(open3d.concepts())
-    assert {x["system"] for x in nerves} == {"nerfs"} and {x["source"] for x in nerves} == {open3d.SOURCE_ID}
+    assert sorted(x["id"] for x in joints) == sorted(open3d.concepts(open3d_joints.UPPER))
+    assert {x["source"] for x in out} == {open3d.SOURCE_ID}
+    acl = next(x for x in joints if x["id"] == "FMA34945")  # capsule of the glenohumeral joint
+    assert acl["en"] == "articular capsule of right glenohumeral joint" and acl["fr"].startswith("Capsule")
     raw = open3d.read_obj(path, ["Median_nerve.r"])["Median_nerve.r"]
     median = next(x for x in nerves if x["id"] == "FMA37067")
     expected = open3d.to_bp3d(raw.vertices) @ m_true.T + t_true
@@ -143,10 +149,12 @@ def test_model_with_nerves(tmp_path):
     ul = build_script.MODELS["upper_limb"]
     m = build(items, str(tmp_path / "ul.glb"), str(tmp_path / "ul.json"), "upper_limb", "0.0.0", **ul)
     check.check(str(tmp_path / "ul.json"))
-    assert [s["key"] for s in m["systems"]] == ["os", "nerfs"]
+    assert [s["key"] for s in m["systems"]] == ["os", "nerfs", "ligaments"]
     assert m["license"]["id"] == "CC-BY-SA-4.0" and m["attribution"] == ul["attribution"]
     nerfs = [s for s in m["structures"] if s["system"] == "nerfs"]
     assert len(nerfs) == 48 and all(s["fr"] and s["source"] == "open3dmodel" for s in nerfs)
+    joints = [s for s in m["structures"] if s["system"] == "ligaments"]
+    assert len(joints) == 60 and all(s["fr"] and s["source"] == "open3dmodel" for s in joints)
     gltf, nodes = read_glb(str(tmp_path / "ul.glb"))
     assert gltf["asset"]["extras"]["license"]["id"] == "CC-BY-SA-4.0"
     assert gltf["asset"]["copyright"] == ul["attribution"]

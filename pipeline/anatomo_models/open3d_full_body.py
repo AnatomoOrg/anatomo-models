@@ -1,14 +1,17 @@
-"""Open3DModel nerves of both limbs, on both sides, for the whole-body model.
+"""Open3DModel nerves and joints of both limbs, on both sides, for the whole-body model.
 
 BodyParts3D has no spinal nerves: the whole body gets the upper-limb nerves of open3d.py and the lower-limb
-nerves of open3d_lower.py. Both Open3D exports only have the right side. For each limb:
+nerves of open3d_lower.py. Nor has it menisci, cruciate ligaments, labra or joint capsules: the whole body also
+gets the ligaments, capsules, labra and discs of open3d_joints.py, which move like the nerves (the field below
+follows the bones they hold together). Both Open3D exports only have the right side. For each limb:
 
 - right side: the Open3D bones are registered on the right BodyParts3D 4.0 bones of the whole body by one
   similarity (ICP, open3d.fit, as for upper_limb), then each bone by its own rigid ICP (`refine`); the nerves
   follow a displacement field interpolated from the bones;
 - left side: the whole OBJ is mirrored (x -> -x, faces reversed to keep outward normals), then registered
   on the left bones the same way: BodyParts3D is not exactly symmetrical, a mirror alone would be off;
-- the nerves that stick out of the BodyParts3D skin are pushed under it (skin.py).
+- the nerves that stick out of the BodyParts3D skin are pushed under it (skin.py);
+- the median joint structures (pubic symphysis, interclavicular ligament) are taken from the right pass only.
 
 Ids and names per side: a right-sided FMA concept takes its left counterpart (`LEFT`, FMA ids checked
 against the FMA, EBI OLS, October 2026) and "right" becomes "left" in the English name, which is where the
@@ -23,7 +26,7 @@ import numpy as np
 import trimesh
 from scipy.spatial import cKDTree
 
-from . import open3d, open3d_lower, skin
+from . import open3d, open3d_joints, open3d_lower, skin
 from .model import ATTRIBUTION as BP3D_ATTRIBUTION
 from .model import clean, decimate
 
@@ -31,7 +34,7 @@ KEEP, MIN_TRIS = 0.25, 150  # context model: decimate more than upper_limb (0.5)
 SOURCES = [open3d.SOURCE, open3d_lower.SOURCE]
 LICENSE = open3d.LICENSE
 ATTRIBUTION = (BP3D_ATTRIBUTION.removesuffix(" Modified by the Anatomo project.")
-               + f" Nerves of the limbs: {open3d.CREDIT}; {open3d_lower.CREDIT}"
+               + f" Nerves and joints of the limbs: {open3d.CREDIT}; {open3d_lower.CREDIT}"
                " (https://creativecommons.org/licenses/by-sa/4.0/), derived from BodyParts3D and Z-Anatomy."
                + " Modified by the Anatomo project; this model is licensed under CC BY-SA 4.0"
                " (https://creativecommons.org/licenses/by-sa/4.0/).")
@@ -88,9 +91,9 @@ SIDED = {
     "FMA75491": "set of dorsal digital nerves of {s} foot",
 }
 
-# (label, OBJ file name, nerve table, registration bones)
-LIMBS = (("upper limb", open3d.OBJ, open3d.NERVES, open3d.BONES),
-         ("lower limb", open3d_lower.OBJ, open3d_lower.NERVES, open3d_lower.BONES))
+# (label, OBJ file name, nerve table, joint table, registration bones)
+LIMBS = (("upper limb", open3d.OBJ, open3d.NERVES, open3d_joints.UPPER, open3d.BONES),
+         ("lower limb", open3d_lower.OBJ, open3d_lower.NERVES, open3d_joints.LOWER, open3d_lower.BONES))
 # One similarity is not enough here. Lower limb: 6 mm RMS on the bones (the Open3D hip and knee are not posed
 # like BodyParts3D's, the Open3D tibia is 2 cm shorter). Upper limb: 2.5 mm, but the 4.0 clavicle of the whole
 # body sits 5 mm away from the 3.0 one of upper_limb, and the subclavian nerve ran through it. So each bone is
@@ -101,6 +104,13 @@ MAX_SHIFT_MM = 25.0  # largest correction of the field over the similarity: beyo
 # After the per-bone fits, the bones must match within open3d.MAX_RMS_MM overall and MAX_BONE_RMS_MM each:
 # the Open3D tibia is shorter than BodyParts3D's (359 mm against 380 mm) and differs in shape (4.8 mm RMS).
 MAX_BONE_RMS_MM = 5.5
+# Bones fitted slice by slice for the joints (refine, split): the long bones in thirds (both ends and the shaft),
+# the hip bone in halves (ilium, acetabulum and pubis).
+JOINT_SPLIT = {"Humerus.r": 3, "Radius.r": 3, "Ulna.r": 3, "Clavicle.r": 2, "Hip_bone.r": 2, "Femur.r": 3,
+               "Tibia.r": 3, "Fibula.r": 3}
+# A slice of a split bone may match less well than a whole bone (the shaft of the shorter Open3D tibia: 5.2 to
+# 5.6 mm), the ends that carry the joints match within 2 to 4 mm; the overall bound open3d.MAX_RMS_MM still holds.
+MAX_SLICE_RMS_MM = 7.0
 # The Open3D subject is not BodyParts3D's: after registration, cutaneous nerves (clunial, lateral femoral
 # cutaneous, cutaneous branches of the arm and forearm...) stick out of the BodyParts3D skin by up to 9 mm.
 # They are pushed under it (skin.py): no nerve vertex closer than SKIN_MARGIN_MM to the outer surface.
@@ -110,12 +120,15 @@ SKIN_MARGIN_MM = 2.5
 
 
 def sided(fid, en, side):
-    """(id, English name) of a concept of a nerve table on one side ('right' or 'left')."""
+    """(id, English name) of a concept of a nerve or joint table on one side ('right' or 'left')."""
     if fid in SIDED:
         return (fid if side == "right" else f"{fid}-L"), SIDED[fid].format(s=side)
     if not re.search(r"\bright\b", en):
         raise ValueError(f"{fid} ({en}): neither right-sided nor in SIDED")
-    return (fid, en) if side == "right" else (LEFT[fid], re.sub(r"\bright\b", "left", en))
+    left = re.sub(r"\bright\b", "left", en)
+    if fid in open3d_joints.SIDED:  # generic concept, the side in the English name only
+        return (fid, en) if side == "right" else (f"{fid}-L", left)
+    return (fid, en) if side == "right" else ({**LEFT, **open3d_joints.LEFT}[fid], left)
 
 
 def mirror(mesh):
@@ -164,30 +177,58 @@ def _icp(a, target, iterations=50, trim=0.9):
     return r, t, float(np.sqrt(np.mean(d ** 2)))
 
 
-def refine(src, items, bones, m, t, log=print, label="open3d", to_frame=None):
+def _segments(a, target, parts, margin=0.1):
+    """Pairs of boolean masks (on a, on target): `parts` slices of equal length along the principal axis of a.
+
+    Each bone is cut over its own extent, so slice k of a matches slice k of target even when their lengths differ;
+    the target slice is widened by `margin` (fraction of the bone length) on both sides, for the fit to settle."""
+    if parts == 1:
+        return [(np.ones(len(a), bool), np.ones(len(target), bool))]
+    centre = a.mean(0)
+    axis = np.linalg.svd(a - centre, full_matrices=False)[2][0]
+
+    def unit(p):
+        s = (p - centre) @ axis
+        return (s - s.min()) / (s.max() - s.min())
+    sa, st = unit(a), unit(target)
+    edges = np.linspace(0.0, 1.0, parts + 1)
+    return [((sa >= lo) & ((sa < hi) | (k == parts - 1)), (st >= lo - margin) & (st <= hi + margin))
+            for k, (lo, hi) in enumerate(zip(edges[:-1], edges[1:]))]
+
+
+def refine(src, items, bones, m, t, log=print, label="open3d", to_frame=None, split=None):
     """Per-bone rigid ICP after the similarity (m, t); returns the displacement field of the bones.
 
     src: Open3D meshes (glTF frame, m); bones: {Open3D bone: model FMA id}. Points of a bone move by its own
     rigid fit; a bone that several objects map to (sacrum and coccyx) is fitted as one. to_frame: source vertices ->
-    BodyParts3D axes in mm (default open3d.to_bp3d, from the glTF frame in metres)."""
+    BodyParts3D axes in mm (default open3d.to_bp3d, from the glTF frame in metres).
+    split: {Open3D bone: n}: that bone is cut into n slices along its length, each fitted by its own rigid ICP on
+    the same slice of the model bone (cut over its own length). For the joints (JOINT_SPLIT): a long bone of the other subject differs in length and
+    shape (the Open3D tibia is 2 cm shorter), so one fit leaves its ends off by several millimetres, and the
+    menisci sank into the tibial plateau; fitted end by end, each joint follows its own two bone ends."""
     to_frame = to_frame or open3d.to_bp3d
+    split = split or {}
     by_id = {x["id"]: x for x in items}
     rng = np.random.default_rng(0)
     points, shifts, report, sq, n = [], [], [], 0.0, 0
     for fid in dict.fromkeys(bones.values()):
         objs = [o for o, f in bones.items() if f == fid]
-        a = np.concatenate([to_frame(src[o].vertices) for o in objs]) @ m.T + t
+        whole = np.concatenate([to_frame(src[o].vertices) for o in objs]) @ m.T + t
         x = by_id[fid]
         target = open3d._surface_points(x["src"] if x.get("src") is not None else x["mesh"])
-        r, tt, rms = _icp(a, target)
-        moved = a @ r.T + tt
-        shift = np.linalg.norm(moved - a, axis=1).max()
-        if rms > MAX_BONE_RMS_MM or shift > MAX_SHIFT_MM:
-            raise SystemExit(f"{label}: bone {fid} rms {rms:.1f} mm, shift {shift:.0f} mm after per-bone ICP")
-        sq, n = sq + rms ** 2 * len(a), n + len(a)
-        k = rng.choice(len(a), min(ANCHOR_POINTS, len(a)), replace=False)
-        points.append(a[k]); shifts.append(moved[k] - a[k])
-        report.append(f"{'+'.join(o.removesuffix('.r') for o in objs)} {rms:.1f}/{shift:.0f}")
+        fits = []
+        for mask, tmask in _segments(whole, target, max(split.get(o, 1) for o in objs)):
+            a = whole[mask]
+            r, tt, rms = _icp(a, target[tmask])
+            moved = a @ r.T + tt
+            shift = np.linalg.norm(moved - a, axis=1).max()
+            if rms > (MAX_SLICE_RMS_MM if mask.sum() < len(whole) else MAX_BONE_RMS_MM) or shift > MAX_SHIFT_MM:
+                raise SystemExit(f"{label}: bone {fid} rms {rms:.1f} mm, shift {shift:.0f} mm after per-bone ICP")
+            sq, n = sq + rms ** 2 * len(a), n + len(a)
+            k = rng.choice(len(a), min(ANCHOR_POINTS, len(a)), replace=False)
+            points.append(a[k]); shifts.append(moved[k] - a[k])
+            fits.append(f"{rms:.1f}/{shift:.0f}")
+        report.append(f"{'+'.join(o.removesuffix('.r') for o in objs)} {' '.join(fits)}")
     rms = float(np.sqrt(sq / n))
     log(f"   per-bone ICP: bone rms {rms:.2f} mm; " + ", ".join(report) + " (rms, max shift; mm)")
     if rms > open3d.MAX_RMS_MM:
@@ -195,8 +236,41 @@ def refine(src, items, bones, m, t, log=print, label="open3d", to_frame=None):
     return Field(np.concatenate(points), np.concatenate(shifts))
 
 
+SEAT_MAX_MM, SEAT_STEP_MM, SEAT_GAP_MM = 8.0, 0.25, 0.3  # see seat
+
+
+def seat(vertices, base, cap):
+    """Seat vertices between the bone they rest on (base) and the bone above (cap).
+
+    First a translation along the long axis of base, towards the vertices (0 to SEAT_MAX_MM, SEAT_STEP_MM steps),
+    the one that leaves the fewest vertices inside either bone (the smallest on a tie); then the vertices still
+    inside a bone, where the joint space is thinner than the structure, are moved onto that bone's surface, SEAT_GAP_MM
+    off it. Returns (vertices, lift mm, share inside before, after the lift)."""
+    for bone in (base, cap):
+        if not bone.is_watertight:
+            raise SystemExit("open3d joints: a bone to seat a structure between is not watertight")
+    c = base.vertices.mean(0)
+    axis = np.linalg.svd(base.vertices - c, full_matrices=False)[2][0]
+    if (vertices.mean(0) - c) @ axis < 0:
+        axis = -axis
+
+    def inside(v):
+        return base.contains(v) | cap.contains(v)
+    before = float(inside(vertices).mean())
+    best = min(((float(inside(vertices + d * axis).mean()), d)
+                for d in np.arange(0.0, SEAT_MAX_MM + SEAT_STEP_MM / 2, SEAT_STEP_MM)), key=lambda x: (x[0], x[1]))
+    after, lift = best
+    v = vertices + lift * axis
+    for bone in (base, cap):
+        sunk = bone.contains(v)
+        if sunk.any():
+            p, _, tri = trimesh.proximity.closest_point(bone, v[sunk])
+            v[sunk] = p + bone.face_normals[tri] * SEAT_GAP_MM
+    return v, float(lift), before, after
+
+
 def nerves(obj_dir, items, log=print):
-    """Nerve structures of both limbs and both sides, registered on the whole-body bones.
+    """Nerve and joint structures of both limbs and both sides, registered on the whole-body bones.
 
     items: the whole-body structures (BodyParts3D frame, mm) with the bones of the registration tables.
     Returns structure dicts {id, en, fr, system, mesh, src, source} (BodyParts3D frame, mm)."""
@@ -205,14 +279,16 @@ def nerves(obj_dir, items, log=print):
         raise SystemExit("open3d nerves: the whole-body model has no skin to keep the nerves under")
     body = skin.Body(by_id[SKIN]["src"], [by_id[e]["src"] for e in EYES if e in by_id])
     out, pushed = [], []
-    for label, obj, table, bones in LIMBS:
-        meshes = open3d.read_obj(f"{obj_dir}/{obj}", list(table) + list(bones))
+    for label, obj, table, joints, bones in LIMBS:
+        meshes = open3d.read_obj(f"{obj_dir}/{obj}", list(table) + list(joints) + list(bones))
         for side in ("right", "left"):
             src = meshes if side == "right" else {k: mirror(v) for k, v in meshes.items()}
             targets = bones if side == "right" else {k: LEFT_BONES.get(f, f) for k, f in bones.items()}
             name = f"open3d {label} {side}"
             m, t, _ = open3d.fit(src, items, log, bones=targets, label=name, check=False)
             move = refine(src, items, targets, m, t, log, name)
+            # The joints follow the bone ends (see refine); the nerves keep the field of whole bones.
+            move_joints = refine(src, items, targets, m, t, log, name + " joints", split=JOINT_SPLIT)
             for fid, (en, fr, objs) in sorted(concepts(table).items()):
                 sid, sen = sided(fid, en, side)
                 parts = [trimesh.Trimesh(move(open3d.to_bp3d(src[o].vertices) @ m.T + t), src[o].faces, process=False)
@@ -224,11 +300,30 @@ def nerves(obj_dir, items, log=print):
                     pushed.append((most, sen))
                 mesh = decimate(full.copy(), max(MIN_TRIS, len(full.faces) * KEEP))
                 out.append(dict(id=sid, en=sen, fr=fr, system="nerfs", mesh=mesh, src=full, source=open3d.SOURCE_ID))
+            for fid, (en, fr, objs) in sorted(concepts(joints).items()):
+                median = fid in open3d_joints.MEDIAN
+                if median and side == "left":
+                    continue
+                sid, sen = (fid, en) if median else sided(fid, en, side)
+                parts = [trimesh.Trimesh(move_joints(open3d.to_bp3d(src[o].vertices) @ m.T + t), src[o].faces,
+                                         process=False) for o in objs]
+                full = clean(trimesh.util.concatenate(parts))
+                if fid in open3d_joints.SEATS:
+                    base, cap = (f if side == "right" else LEFT_BONES[f] for f in open3d_joints.SEATS[fid])
+                    v, lift, before, after = seat(full.vertices.copy(), by_id[base]["src"], by_id[cap]["src"])
+                    full = trimesh.Trimesh(v, full.faces, process=False)
+                    log(f"   {sen}: lifted {lift:.2f} mm off {by_id[base]['en']} ({before:.0%} -> {after:.0%} of its "
+                        f"vertices inside a bone, then moved onto its surface)")
+                mesh = decimate(full.copy(), max(open3d_joints.MIN_TRIS, len(full.faces) * open3d_joints.KEEP))
+                out.append(dict(id=sid, en=sen, fr=fr, system=open3d_joints.SYSTEM, mesh=mesh, src=full,
+                                source=open3d.SOURCE_ID))
     pushed.sort(reverse=True)
-    log(f"open3d nerves: {len(pushed)} of {len(out)} pushed under the skin (body {body.volume:.0f} L), up to "
+    log(f"open3d nerves: {len(pushed)} of {sum(x['system'] == 'nerfs' for x in out)} pushed under the skin (body {body.volume:.0f} L), up to "
         + ", ".join(f"{d:.1f} mm ({en})" for d, en in pushed[:3]))
     # The subject's right is at negative x (BodyParts3D frame): a side mix-up would put a nerve across.
     for x in out:
+        if x["id"] in open3d_joints.MEDIAN:
+            continue
         cx = x["src"].centroid[0]
         if (cx < 0) != bool(re.search(r"\bright\b", x["en"])):
             raise SystemExit(f"{x['id']} ({x['en']}) lies on the wrong side (centroid x {cx:.0f} mm)")

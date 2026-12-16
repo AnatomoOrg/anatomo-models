@@ -1,4 +1,4 @@
-"""Build the published models from BodyParts3D (Open3DModel for the nerves of the limbs, Z-Anatomy for the dural
+"""Build the published models from BodyParts3D (Open3DModel for the nerves and joints of the limbs, Z-Anatomy for the dural
 sinuses, orbital veins and nerves of the trunk of the whole body).
 
 Usage: python3 pipeline/build.py SRC_DIR OUT_DIR [--only upper_limb|full_body] [--open3d DIR] [--zanatomy DIR]
@@ -29,11 +29,12 @@ SOURCES = [
      "license": "CC-BY-SA-2.1-JP"},
 ]
 # Structure counts of the last reviewed build: fewer means a selection rule or a source file regressed.
-# upper_limb: 161 BodyParts3D structures + 48 Open3DModel nerves.
+# upper_limb: 161 BodyParts3D structures + 48 Open3DModel nerves + 60 Open3DModel joint structures.
 # full_body: 1734 BodyParts3D structures + 220 Open3DModel nerves (48 upper-limb and 62 lower-limb concepts, x 2 sides)
+# + 265 Open3DModel joint structures (60 upper-limb and 74 lower-limb concepts, x 2 sides, 3 median ones once)
 # + 25 Z-Anatomy structures (29 concepts, 4 of which complete a structure already there).
-MIN_STRUCTURES = {"upper_limb": 209, "full_body": 1979}
-# Both models include Open3DModel nerves (CC BY-SA 4.0): they are published under CC BY-SA 4.0.
+MIN_STRUCTURES = {"upper_limb": 269, "full_body": 2244}
+# Both models include Open3DModel nerves and joints (CC BY-SA 4.0): they are published under CC BY-SA 4.0.
 MODELS = {
     "upper_limb": {"sources": SOURCES + [open3d.SOURCE], "license": open3d.LICENSE, "attribution": open3d.ATTRIBUTION},
     "full_body": {"sources": SOURCES + open3d_full_body.SOURCES + [zanatomy.SOURCE], "license": open3d_full_body.LICENSE,

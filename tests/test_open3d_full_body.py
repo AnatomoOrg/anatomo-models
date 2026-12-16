@@ -1,4 +1,4 @@
-"""Open3DModel nerves of both limbs and both sides in the whole-body model: tables, sides, skin, licence."""
+"""Open3DModel nerves and joints of both limbs and both sides in the whole-body model: tables, sides, skin, licence."""
 import json
 import os
 import re
@@ -12,14 +12,14 @@ ROOT = os.path.join(os.path.dirname(__file__), "..")
 sys.path.insert(0, os.path.join(ROOT, "pipeline"))
 import build as build_script  # noqa: E402
 import check  # noqa: E402
-from anatomo_models import open3d, open3d_full_body as fb, open3d_lower, skin  # noqa: E402
+from anatomo_models import open3d, open3d_full_body as fb, open3d_joints, open3d_lower, skin  # noqa: E402
 from anatomo_models.model import build  # noqa: E402
 
 
 def all_sided():
     """[(right id, right en, left id, left en, fr)] of every concept of both limbs."""
     out = []
-    for _, _, table, _ in fb.LIMBS:
+    for _, _, table, _, _ in fb.LIMBS:
         for fid, (en, fr, _) in sorted(fb.concepts(table).items()):
             out.append((*fb.sided(fid, en, "right"), *fb.sided(fid, en, "left"), fr))
     return out
@@ -56,10 +56,10 @@ def test_both_sides_have_distinct_ids_and_sided_english_names():
 
 
 def test_left_tables_are_consistent():
-    rights = {fid for _, _, t, _ in fb.LIMBS for fid in fb.concepts(t)}
+    rights = {fid for _, _, t, _, _ in fb.LIMBS for fid in fb.concepts(t)}
     assert set(fb.LEFT) | set(fb.SIDED) == rights and not set(fb.LEFT) & set(fb.SIDED)
     assert len(set(fb.LEFT.values())) == len(fb.LEFT) and not set(fb.LEFT.values()) & rights
-    for _, _, _, bones in fb.LIMBS:
+    for *_, bones in fb.LIMBS:
         for fid in bones.values():
             assert fid in fb.LEFT_BONES or fid in {"FMA13072", "FMA13073", "FMA13074", "FMA13075", "FMA13076",
                                                   "FMA24228"}, fid  # median bones are their own counterpart
@@ -144,7 +144,7 @@ def synthetic(tmp_path):
         mesh = trimesh.Trimesh(open3d.to_bp3d(src_m.vertices) @ m_true.T + t_true, src_m.faces)
         items[fid] = dict(id=fid, en=fid, fr=None, system="os", mesh=mesh, src=mesh, source="t")
 
-    for k, (label, obj, table, bones) in enumerate(fb.LIMBS):
+    for k, (label, obj, table, joints, bones) in enumerate(fb.LIMBS):
         lines, nv = [], 0
 
         def add(name, mesh):
@@ -170,9 +170,10 @@ def synthetic(tmp_path):
             add_target(fid, b)
             if not median:
                 add_target(fb.LEFT_BONES[fid], fb.mirror(b))
-        for j, name in enumerate(table):
+        for j, name in enumerate([*table, *joints]):
             n = trimesh.creation.cylinder(radius=0.0015, height=0.02, sections=8)
-            n.apply_translation([-0.03 - 0.0005 * j, 0.05 * k + 0.002 * j - 0.1, 0.006])
+            median = joints.get(name, ("",))[0] in open3d_joints.MEDIAN
+            n.apply_translation([0.0 if median else -0.03 - 0.0005 * j, 0.05 * k + 0.002 * j - 0.1, 0.006])
             add(name, n)
         (tmp_path / obj).write_text("\n".join(lines) + "\n", encoding="utf-8")
     items = list(items.values())
@@ -188,11 +189,18 @@ def test_nerves_of_both_sides_in_a_model(tmp_path, monkeypatch):
     monkeypatch.setattr(skin, "VOXEL", 6.0)  # a coarse grid for a body 60 cm wide
     items = synthetic(tmp_path)
     logs = []
-    nerves = fb.nerves(str(tmp_path), items, log=logs.append)
-    assert len(nerves) == 220 and len({x["id"] for x in nerves}) == 220
+    out = fb.nerves(str(tmp_path), items, log=logs.append)
+    nerves = [x for x in out if x["system"] == "nerfs"]
+    joints = [x for x in out if x["system"] == "ligaments"]
+    assert len(nerves) == 220 and len(joints) == 265 and len({x["id"] for x in out}) == len(out) == 485
     assert sum("scale 0.9700" in ln for ln in logs) == 4  # upper/lower limb, right/left
-    assert {x["system"] for x in nerves} == {"nerfs"} and {x["source"] for x in nerves} == {"open3dmodel"}
-    by = {x["id"]: x for x in nerves}
+    assert {x["source"] for x in out} == {"open3dmodel"}
+    by = {x["id"]: x for x in out}
+    acl_r, acl_l = by["FMA44615"], by["FMA44616"]  # anterior cruciate ligament
+    assert acl_l["en"] == "left anterior cruciate ligament" and acl_r["fr"] == acl_l["fr"] == "Ligament croisé antérieur"
+    assert np.allclose(np.sort(acl_l["src"].vertices, 0), np.sort(acl_r["src"].vertices * [-1, 1, 1], 0), atol=0.05)
+    assert by["FMA71402-L"]["en"] == "set of dorsal carpometacarpal ligaments of left hand"
+    assert "FMA21488" in by and "FMA21488-L" not in by  # median: once
     right, left = by["FMA22111"], by["FMA22112"]  # sciatic nerve
     assert right["en"] == "right sciatic nerve" and left["en"] == "left sciatic nerve" and right["fr"] == left["fr"]
     assert np.allclose(np.sort(left["src"].vertices, 0), np.sort(right["src"].vertices * [-1, 1, 1], 0), atol=0.05)
@@ -201,9 +209,24 @@ def test_nerves_of_both_sides_in_a_model(tmp_path, monkeypatch):
         if x["id"] == fb.SKIN:
             x["mesh"] = trimesh.Trimesh(x["src"].vertices, x["src"].faces)
     fbm = build_script.MODELS["full_body"]
-    m = build(items + nerves, str(tmp_path / "fb.glb"), str(tmp_path / "fb.json"), "full_body", "0.0.0", **fbm)
+    m = build(items + out, str(tmp_path / "fb.glb"), str(tmp_path / "fb.json"), "full_body", "0.0.0", **fbm)
     monkeypatch.setattr(check, "JUNCTIONS", {})  # the synthetic body has no vessels
     check.check(str(tmp_path / "fb.json"))
     assert m["license"]["id"] == "CC-BY-SA-4.0"
-    sides = [s for s in m["structures"] if s["system"] == "nerfs"]
+    sides = [s for s in m["structures"] if s["system"] in ("nerfs", "ligaments") and s["id"] not in open3d_joints.MEDIAN]
     assert all((s["bbox"][1][0] < 0.001) == bool(re.search(r"\bright\b", s["en"])) for s in sides)
+
+
+def test_seat_lifts_a_structure_off_its_bone_and_fits_it_under_the_other():
+    from anatomo_models.open3d_full_body import seat
+    base = trimesh.creation.box(extents=(40, 40, 300))  # long axis z, top face at z = 150
+    cap = trimesh.creation.box(extents=(40, 40, 100))
+    cap.apply_translation([0, 0, 205])  # bottom face at z = 155: a 5 mm joint space
+    thin = trimesh.creation.cylinder(radius=15, height=4, sections=32).vertices + [0, 0, 150]  # half sunk
+    moved, lift, before, after = seat(thin.copy(), base, cap)
+    assert before == 0.5 and after == 0.0 and 2.0 <= lift < 3.0
+    # Thicker than the joint space: whatever the lift, the vertices left in a bone go onto its surface.
+    thick = trimesh.creation.cylinder(radius=15, height=6, sections=32).vertices + [0, 0, 150]
+    moved, lift, before, after = seat(thick.copy(), base, cap)
+    assert not base.contains(moved).any() and not cap.contains(moved).any()
+    assert moved[:, 2].min() >= 150 and moved[:, 2].max() <= 155
